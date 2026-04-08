@@ -1,0 +1,80 @@
+type ShippingAddress = 
+ record {
+   addressLine1: text;
+   addressLine2: text;
+   city: text;
+   country: text;
+   fullName: text;
+   postalCode: text;
+   state: text;
+ };
+type Product = 
+ record {
+   category: Category;
+   colors: vec text;
+   description: text;
+   gender: Gender;
+   id: nat;
+   imageUrl: text;
+   inStock: bool;
+   name: text;
+   price: nat;
+   sizes: vec text;
+ };
+type OrderStatus = 
+ variant {
+   cancelled;
+   confirmed;
+   delivered;
+   pending;
+   shipped;
+ };
+type OrderItem = 
+ record {
+   priceAtPurchase: nat;
+   productId: nat;
+   quantity: nat;
+ };
+type OrderConfirmation = 
+ record {
+   estimatedDelivery: text;
+   orderId: nat;
+ };
+type Order = 
+ record {
+   id: nat;
+   items: vec OrderItem;
+   shippingAddress: ShippingAddress;
+   status: OrderStatus;
+   timestamp: int;
+   total: nat;
+ };
+type Gender = 
+ variant {
+   female;
+   male;
+   unisex;
+ };
+type CreateOrderRequest = 
+ record {
+   items: vec OrderItem;
+   shippingAddress: ShippingAddress;
+   total: nat;
+ };
+type Category = 
+ variant {
+   clothes;
+   shoes;
+   underwear;
+ };
+service : {
+  createOrder: (req: CreateOrderRequest) -> (OrderConfirmation);
+  getOrder: (id: nat) -> (opt Order) query;
+  getProduct: (id: nat) -> (opt Product) query;
+  getProducts: () -> (vec Product) query;
+  getProductsByCategory: (category: Category) -> (vec Product) query;
+  getProductsByGender: (gender: Gender) -> (vec Product) query;
+  getProductsByGenderAndCategory: (gender: Gender, category: Category) ->
+   (vec Product) query;
+  searchProducts: (term: text) -> (vec Product) query;
+}

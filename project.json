@@ -1,0 +1,22 @@
+{
+  "overview": "A clothing storefront for browsing and buying clothes, shoes, and underwear for males and females. No login required — anyone can browse, add items to cart, and checkout with Stripe.",
+  "features": [
+    "Product grid with filtering by gender and type",
+    "Product detail pages with images and size options",
+    "Persistent shopping cart",
+    "Stripe checkout and order confirmation",
+    "Search by name or description",
+    "Mobile-responsive design",
+    "Sample products for clothes, shoes, and underwear"
+  ],
+  "category": "ecommerce",
+  "tags": [
+    "ecommerce",
+    "storefront",
+    "clothing",
+    "shopping",
+    "fashion",
+    "stripe"
+  ],
+  "last_updated": "2026-04-08T17:49:24.103Z"
+}

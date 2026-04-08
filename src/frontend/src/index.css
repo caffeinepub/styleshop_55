@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-display: "Space Grotesk";
+    --font-body: "Figtree";
+    --font-mono: monospace;
+    --radius: 0.5rem;
+
+    --background: 0.98 0.008 230;
+    --foreground: 0.18 0.015 230;
+    --card: 1.0 0.004 230;
+    --card-foreground: 0.18 0.015 230;
+    --popover: 1.0 0.004 230;
+    --popover-foreground: 0.18 0.015 230;
+
+    --primary: 0.3 0.02 260;
+    --primary-foreground: 0.98 0.005 260;
+
+    --secondary: 0.95 0.01 230;
+    --secondary-foreground: 0.28 0.015 230;
+    --muted: 0.94 0.01 230;
+    --muted-foreground: 0.5 0.012 230;
+
+    --accent: 0.58 0.16 15;
+    --accent-foreground: 0.98 0.005 15;
+
+    --destructive: 0.55 0.22 25;
+    --destructive-foreground: 0.98 0.005 25;
+
+    --border: 0.9 0.008 230;
+    --input: 0.9 0.008 230;
+    --ring: 0.58 0.16 15;
+
+    --chart-1: 0.58 0.16 15;
+    --chart-2: 0.42 0.14 240;
+    --chart-3: 0.65 0.15 155;
+    --chart-4: 0.72 0.15 85;
+    --chart-5: 0.6 0.16 150;
+
+    --sidebar: 0.98 0.004 230;
+    --sidebar-foreground: 0.18 0.015 230;
+    --sidebar-primary: 0.3 0.02 260;
+    --sidebar-primary-foreground: 0.98 0.005 260;
+    --sidebar-accent: 0.95 0.01 230;
+    --sidebar-accent-foreground: 0.28 0.015 230;
+    --sidebar-border: 0.9 0.008 230;
+    --sidebar-ring: 0.58 0.16 15;
+  }
+
+  .dark {
+    --background: 0.12 0.01 230;
+    --foreground: 0.92 0.01 230;
+    --card: 0.16 0.012 230;
+    --card-foreground: 0.92 0.01 230;
+    --popover: 0.2 0.015 230;
+    --popover-foreground: 0.92 0.01 230;
+
+    --primary: 0.75 0.12 230;
+    --primary-foreground: 0.12 0.01 230;
+
+    --secondary: 0.2 0.015 230;
+    --secondary-foreground: 0.85 0.01 230;
+    --muted: 0.2 0.015 230;
+    --muted-foreground: 0.55 0.01 230;
+
+    --accent: 0.65 0.15 15;
+    --accent-foreground: 0.12 0.01 15;
+
+    --destructive: 0.65 0.19 22;
+    --destructive-foreground: 0.92 0.01 22;
+
+    --border: 0.26 0.012 230;
+    --input: 0.26 0.012 230;
+    --ring: 0.75 0.12 230;
+
+    --chart-1: 0.65 0.15 15;
+    --chart-2: 0.75 0.12 230;
+    --chart-3: 0.65 0.14 155;
+    --chart-4: 0.72 0.15 85;
+    --chart-5: 0.62 0.15 150;
+
+    --sidebar: 0.16 0.012 230;
+    --sidebar-foreground: 0.92 0.01 230;
+    --sidebar-primary: 0.75 0.12 230;
+    --sidebar-primary-foreground: 0.12 0.01 230;
+    --sidebar-accent: 0.2 0.015 230;
+    --sidebar-accent-foreground: 0.85 0.01 230;
+    --sidebar-border: 0.26 0.012 230;
+    --sidebar-ring: 0.75 0.12 230;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/assets/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Figtree";
+  src: url("/assets/fonts/Figtree.woff2") format("woff2");
+  font-display: swap;
+}
+
+@layer utilities {
+  .transition-smooth {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .gradient-accent {
+    background: linear-gradient(
+      135deg,
+      oklch(var(--accent)),
+      oklch(var(--accent) / 0.7)
+    );
+  }
+
+  .shadow-subtle {
+    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.07);
+  }
+
+  .shadow-card {
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.06);
+  }
+
+  .product-card-img {
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .product-card-img:hover {
+    transform: scale(1.06);
+  }
+}

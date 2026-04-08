@@ -1,0 +1,57 @@
+// Version: 1.0.0
+type Category__618347219 = {#clothes; #shoes; #underwear};
+type Gender__343113915 = {#female; #male; #unisex};
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type OrderItem__419350014 =
+  {priceAtPurchase : Nat; productId : Nat; quantity : Nat};
+type OrderStatus__340549605 =
+  {#cancelled; #confirmed; #delivered; #pending; #shipped};
+type Order__516101800 =
+  {
+    id : Nat;
+    items : [OrderItem__419350014];
+    shippingAddress : ShippingAddress__187559322;
+    status : OrderStatus__340549605;
+    timestamp : Int;
+    total : Nat
+  };
+type Product__129602263 =
+  {
+    category : Category__618347219;
+    colors : [Text];
+    description : Text;
+    gender : Gender__343113915;
+    id : Nat;
+    imageUrl : Text;
+    inStock : Bool;
+    name : Text;
+    price : Nat;
+    sizes : [Text]
+  };
+type ShippingAddress__187559322 =
+  {
+    addressLine1 : Text;
+    addressLine2 : Text;
+    city : Text;
+    country : Text;
+    fullName : Text;
+    postalCode : Text;
+    state : Text
+  };
+actor {
+  stable nextOrderId : {var value : Nat};
+  stable nextProductId : {var value : Nat};
+  stable orders :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Order__516101800]];
+      var elementIndex : Nat__490723111
+    };
+  stable products :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Product__129602263]];
+      var elementIndex : Nat__490723111
+    }
+};
