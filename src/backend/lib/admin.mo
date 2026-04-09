@@ -1,6 +1,7 @@
 import Types "../types/products-orders";
 import AdminTypes "../types/admin";
 import List "mo:core/List";
+import Map "mo:core/Map";
 import Time "mo:core/Time";
 import Text "mo:core/Text";
 
@@ -156,5 +157,22 @@ module {
   ) : AdminTypes.AdminResult {
     products.clear();
     #ok;
+  };
+
+  // ── Image storage ─────────────────────────────────────────────────────────────
+
+  /// Store image bytes and return the image ID.
+  public func storeImage(
+    images : Map.Map<Nat, Blob>,
+    nextImageId : { var value : Nat },
+    contentType : Text,
+    imageTypes : Map.Map<Nat, Text>,
+    bytes : Blob,
+  ) : Nat {
+    let id = nextImageId.value;
+    nextImageId.value += 1;
+    images.add(id, bytes);
+    imageTypes.add(id, contentType);
+    id;
   };
 };

@@ -17,6 +17,12 @@ import { useState } from "react";
 import { useProduct } from "../hooks/useProducts";
 import { useCartStore } from "../store/cartStore";
 
+function resolveImageUrl(url: string): string {
+  if (!url) return "/assets/images/placeholder.svg";
+  if (url.startsWith("/images/")) return `${window.location.origin}${url}`;
+  return url;
+}
+
 function formatPrice(cents: number) {
   return `₦${(cents / 100).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
 }
@@ -194,7 +200,7 @@ export function ProductDetail() {
         >
           <div className="rounded-2xl overflow-hidden aspect-[3/4] bg-muted shadow-card">
             <img
-              src={product.imageUrl}
+              src={resolveImageUrl(product.imageUrl)}
               alt={product.name}
               className="w-full h-full object-cover"
               onError={(e) => {

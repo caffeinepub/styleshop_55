@@ -70,6 +70,25 @@ type Order =
    timestamp: int;
    total: nat;
  };
+type HttpResponse = 
+ record {
+   body: blob;
+   headers: vec record {
+                  text;
+                  text;
+                };
+   status_code: nat16;
+ };
+type HttpRequest = 
+ record {
+   body: blob;
+   headers: vec record {
+                  text;
+                  text;
+                };
+   method: text;
+   url: text;
+ };
 type Gender = 
  variant {
    female;
@@ -108,6 +127,11 @@ type Category =
    shoes;
    underwear;
  };
+type AdminUploadResult = 
+ variant {
+   err: text;
+   ok: record {url: text;};
+ };
 type AdminResult = 
  variant {
    err: text;
@@ -128,7 +152,8 @@ service : {
   adminLogout: (token: text) -> ();
   adminUpdateProduct: (token: text, req: UpdateProductRequest) ->
    (AdminResult);
-  adminUploadImage: (token: text, imageUrl: text) -> (AdminResult);
+  adminUploadImage: (token: text, contentType: text, bytes: blob) ->
+   (AdminUploadResult);
   createOrder: (req: CreateOrderRequest) -> (OrderConfirmation);
   getOrder: (id: nat) -> (opt Order) query;
   getProduct: (id: nat) -> (opt Product) query;
@@ -138,6 +163,7 @@ service : {
   getProductsByGenderAndCategory: (gender: Gender, category: Category) ->
    (vec Product) query;
   hasAdminPassword: () -> (bool) query;
+  http_request: (req: HttpRequest) -> (HttpResponse) query;
   searchProducts: (term: text) -> (vec Product) query;
   setAdminPassword: (token: text, newPassword: text) -> (AdminResult);
 }

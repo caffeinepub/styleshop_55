@@ -14,6 +14,12 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Package, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useState } from "react";
+
+function resolveImageUrl(url: string): string {
+  if (!url) return "/assets/images/placeholder.svg";
+  if (url.startsWith("/images/")) return `${window.location.origin}${url}`;
+  return url;
+}
 import { toast } from "sonner";
 import type { Product } from "../../backend";
 import {
@@ -47,7 +53,7 @@ function ProductRow({
         <div className="w-12 h-14 rounded-md overflow-hidden bg-slate-100 shrink-0">
           {product.imageUrl ? (
             <img
-              src={product.imageUrl}
+              src={resolveImageUrl(product.imageUrl)}
               alt={product.name}
               className="w-full h-full object-cover"
               loading="lazy"

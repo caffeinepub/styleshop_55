@@ -2,6 +2,7 @@ import Types "../types/products-orders";
 import AdminTypes "../types/admin";
 import AdminLib "../lib/admin";
 import List "mo:core/List";
+import Map "mo:core/Map";
 import Runtime "mo:core/Runtime";
 
 mixin (
@@ -10,6 +11,9 @@ mixin (
   adminPasswordHash : { var value : Text },
   sessionTokens : List.List<Text>,
   tokenCounter : { var value : Nat },
+  images : Map.Map<Nat, Blob>,
+  nextImageId : { var value : Nat },
+  imageTypes : Map.Map<Nat, Text>,
 ) {
 
   // ── Admin authentication ──────────────────────────────────────────────────────
@@ -84,15 +88,19 @@ mixin (
     products.toArray();
   };
 
-  /// Accept an external image URL for use in product records.
-  /// The frontend should host the image externally and pass the URL here.
-  public shared func adminUploadImage(token : Text, imageUrl : Text) : async AdminTypes.AdminResult {
+  /// Upload an image file directly from the admin's device.
+  /// Accepts raw file bytes and content type. Returns a URL path for use as imageUrl.
+  public shared func adminUploadImage(token : Text, contentType : Text, bytes : Blob) : async AdminTypes.AdminUploadResult {
     if (not AdminLib.isAuthenticated(sessionTokens, token)) {
       return #err("Unauthorized.");
     };
-    if (imageUrl == "") {
-      return #err("Image URL cannot be empty.");
+    if (bytes.size() == 0) {
+      return #err("Image bytes cannot be empty.");
     };
-    #ok;
+    if (contentType == "") {
+      return #err("Content type cannot be empty.");
+    };
+    let id = AdminLib.storeImage(images, nextImageId, contentType, imageTypes, bytes);
+    #ok({ url = "/images/" # id.toText() });
   };
 };

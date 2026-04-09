@@ -8,6 +8,14 @@ import type {
 } from "../backend";
 import { useAdminStore } from "../store/adminStore";
 
+export interface UploadImageParams {
+  file: File;
+}
+
+export interface UploadImageResult {
+  url: string;
+}
+
 function useBackendActor() {
   return useActor(createActor);
 }
@@ -153,5 +161,25 @@ export function useAdminDeleteAllProducts() {
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["adminProducts"] }),
+  });
+}
+
+export function useAdminUploadImage() {
+  const { actor, isFetching } = useBackendActor();
+  const token = useAdminStore((s) => s.token);
+
+  return useMutation<UploadImageResult, Error, UploadImageParams>({
+    mutationFn: async ({ file }) => {
+      if (!actor || isFetching || !token) throw new Error("Actor not ready");
+      const arrayBuffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(arrayBuffer);
+      const result = await actor.adminUploadImage(token, file.type, bytes);
+      if (result.__kind__ === "err") throw new Error(result.err);
+      const relativeUrl = result.ok.url;
+      const absoluteUrl = relativeUrl.startsWith("/")
+        ? `${window.location.origin}${relativeUrl}`
+        : relativeUrl;
+      return { url: absoluteUrl };
+    },
   });
 }

@@ -57,5 +57,6 @@ export const mockBackend: ExtendedBackendInterface = {
   adminUpdateProduct: async () => ({ __kind__: "ok" as const, ok: null }),
   adminDeleteProduct: async () => ({ __kind__: "ok" as const, ok: null }),
   adminDeleteAllProducts: async () => ({ __kind__: "ok" as const, ok: null }),
-  adminUploadImage: async () => ({ __kind__: "ok" as const, ok: null }),
+  adminUploadImage: async () => ({ __kind__: "ok" as const, ok: { url: "/images/mock" } }),
+  http_request: async () => ({ body: new Uint8Array(), headers: [], status_code: 200 }),
 };

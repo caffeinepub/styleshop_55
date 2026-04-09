@@ -15,6 +15,8 @@ export type AdminLoginResult = { 'ok' : { 'token' : string } } |
   { 'err' : string };
 export type AdminResult = { 'ok' : null } |
   { 'err' : string };
+export type AdminUploadResult = { 'ok' : { 'url' : string } } |
+  { 'err' : string };
 export type Category = { 'clothes' : null } |
   { 'shoes' : null } |
   { 'underwear' : null };
@@ -41,6 +43,17 @@ export interface CreateProductRequest {
 export type Gender = { 'female' : null } |
   { 'male' : null } |
   { 'unisex' : null };
+export interface HttpRequest {
+  'url' : string,
+  'method' : string,
+  'body' : Uint8Array,
+  'headers' : Array<[string, string]>,
+}
+export interface HttpResponse {
+  'body' : Uint8Array,
+  'headers' : Array<[string, string]>,
+  'status_code' : number,
+}
 export interface Order {
   'id' : bigint,
   'status' : OrderStatus,
@@ -111,7 +124,10 @@ export interface _SERVICE {
     [string, UpdateProductRequest],
     AdminResult
   >,
-  'adminUploadImage' : ActorMethod<[string, string], AdminResult>,
+  'adminUploadImage' : ActorMethod<
+    [string, string, Uint8Array],
+    AdminUploadResult
+  >,
   'createOrder' : ActorMethod<[CreateOrderRequest], OrderConfirmation>,
   'getOrder' : ActorMethod<[bigint], [] | [Order]>,
   'getProduct' : ActorMethod<[bigint], [] | [Product]>,
@@ -123,6 +139,7 @@ export interface _SERVICE {
     Array<Product>
   >,
   'hasAdminPassword' : ActorMethod<[], boolean>,
+  'http_request' : ActorMethod<[HttpRequest], HttpResponse>,
   'searchProducts' : ActorMethod<[string], Array<Product>>,
   'setAdminPassword' : ActorMethod<[string, string], AdminResult>,
 }

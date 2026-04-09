@@ -12,8 +12,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useParams } from "@tanstack/react-router";
-import { ArrowLeft, ImageIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, ImageIcon, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Variant_clothes_shoes_underwear,
@@ -23,6 +23,7 @@ import {
   useAdminCreateProduct,
   useAdminProducts,
   useAdminUpdateProduct,
+  useAdminUploadImage,
 } from "../../hooks/useAdminQueries";
 import { useAdminStore } from "../../store/adminStore";
 
@@ -64,11 +65,14 @@ export function ProductForm() {
   const { data: products } = useAdminProducts();
   const createProduct = useAdminCreateProduct();
   const updateProduct = useAdminUpdateProduct();
+  const uploadImage = useAdminUploadImage();
 
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<
     Partial<Record<keyof FormState, string>>
   >({});
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Pre-fill form on edit
   useEffect(() => {
@@ -110,6 +114,47 @@ export function ProductForm() {
     }));
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file (JPG, PNG, GIF, etc.)");
+      return;
+    }
+
+    // Show local preview immediately
+    const objectUrl = URL.createObjectURL(file);
+    setLocalPreview(objectUrl);
+
+    // Clear previous imageUrl while uploading
+    setForm((f) => ({ ...f, imageUrl: "" }));
+    setErrors((e) => ({ ...e, imageUrl: undefined }));
+
+    uploadImage.mutate(
+      { file },
+      {
+        onSuccess: (result) => {
+          setForm((f) => ({ ...f, imageUrl: result.url }));
+          toast.success("Image uploaded successfully!");
+        },
+        onError: (err) => {
+          setLocalPreview(null);
+          setForm((f) => ({ ...f, imageUrl: "" }));
+          toast.error(err.message || "Image upload failed. Please try again.");
+        },
+      },
+    );
+  };
+
+  const handleRemoveImage = () => {
+    setLocalPreview(null);
+    setForm((f) => ({ ...f, imageUrl: "" }));
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    uploadImage.reset();
+  };
+
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim()) newErrors.name = "Product name is required";
@@ -124,13 +169,19 @@ export function ProductForm() {
     if (form.sizes.length === 0)
       newErrors.sizes = "At least one size is required";
     if (!form.imageUrl.trim())
-      newErrors.imageUrl = "Product image URL is required";
+      newErrors.imageUrl = uploadImage.isPending
+        ? "Please wait for the image to finish uploading"
+        : "A product image is required — please upload a photo";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadImage.isPending) {
+      toast.warning("Please wait for the image to finish uploading");
+      return;
+    }
     if (!validate()) return;
 
     const colors = form.colors
@@ -187,6 +238,13 @@ export function ProductForm() {
   };
 
   const isPending = createProduct.isPending || updateProduct.isPending;
+  const resolveImageUrl = (url: string): string => {
+    if (!url) return "/assets/images/placeholder.svg";
+    if (url.startsWith("/images/")) return `${window.location.origin}${url}`;
+    return url;
+  };
+  const previewSrc =
+    localPreview ?? (form.imageUrl ? resolveImageUrl(form.imageUrl) : null);
 
   return (
     <div className="p-6 lg:p-8 min-h-screen bg-slate-50">
@@ -220,60 +278,101 @@ export function ProductForm() {
           className="space-y-6"
           data-ocid="product-form"
         >
-          {/* Product Image URL */}
+          {/* Product Image Upload */}
           <div className="admin-card p-6">
             <h2 className="font-display font-semibold text-slate-700 mb-4">
               Product Image
             </h2>
-            <div className="space-y-3">
-              <div className="space-y-2">
-                <Label htmlFor="product-image-url">Image URL</Label>
-                <Input
-                  id="product-image-url"
-                  type="url"
-                  value={form.imageUrl}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, imageUrl: e.target.value }))
-                  }
-                  placeholder="Paste image URL (e.g. from Google Photos or any photo link)"
-                  data-ocid="product-image-input"
-                />
-                {errors.imageUrl && (
-                  <p className="text-xs text-red-500">{errors.imageUrl}</p>
-                )}
-                <p className="text-xs text-slate-400">
-                  Copy and paste a direct link to your product photo. You can
-                  use Google Photos, Dropbox, or any direct image link.
-                </p>
-              </div>
 
-              {/* Preview */}
-              <div className="flex items-center gap-4 mt-3">
-                <div className="w-24 h-28 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
-                  {form.imageUrl ? (
-                    <img
-                      src={form.imageUrl}
-                      alt="Preview"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center gap-1 text-slate-300">
-                      <ImageIcon size={24} />
-                      <span className="text-xs">Preview</span>
+            {/* Hidden file input */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              data-ocid="product-image-file-input"
+              onChange={handleFileChange}
+            />
+
+            {!previewSrc ? (
+              /* Upload drop zone */
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full border-2 border-dashed border-slate-300 rounded-xl p-10 flex flex-col items-center gap-3 text-slate-400 hover:border-indigo-400 hover:text-indigo-500 hover:bg-indigo-50/40 transition-colors cursor-pointer"
+                data-ocid="product-image-upload-zone"
+              >
+                <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center">
+                  <Upload size={24} />
+                </div>
+                <div className="text-center">
+                  <p className="font-medium text-sm text-slate-600">
+                    Tap to choose a photo from your device
+                  </p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    JPG, PNG, GIF — up to any size
+                  </p>
+                </div>
+              </button>
+            ) : (
+              /* Preview + replace */
+              <div className="space-y-3">
+                <div className="relative w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                  <img
+                    src={previewSrc}
+                    alt="Product preview"
+                    className="w-full max-h-64 object-contain"
+                  />
+                  {/* Uploading overlay */}
+                  {uploadImage.isPending && (
+                    <div className="absolute inset-0 bg-white/70 flex flex-col items-center justify-center gap-2">
+                      <div className="w-8 h-8 rounded-full border-[3px] border-indigo-200 border-t-indigo-600 animate-spin" />
+                      <p className="text-sm font-medium text-indigo-600">
+                        Uploading…
+                      </p>
                     </div>
                   )}
+                  {/* Remove button */}
+                  {!uploadImage.isPending && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-colors"
+                      aria-label="Remove image"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
                 </div>
-                {form.imageUrl && (
-                  <p className="text-xs text-slate-500">
-                    Preview shown above. If the image doesn't appear, check that
-                    the URL is a direct link to an image file.
+
+                {/* Upload success badge */}
+                {form.imageUrl && !uploadImage.isPending && (
+                  <p className="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                    Image uploaded successfully
                   </p>
                 )}
+
+                {/* Replace button */}
+                {!uploadImage.isPending && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 text-slate-600"
+                    onClick={() => fileInputRef.current?.click()}
+                    data-ocid="product-image-replace-btn"
+                  >
+                    <ImageIcon size={14} />
+                    Replace photo
+                  </Button>
+                )}
               </div>
-            </div>
+            )}
+
+            {errors.imageUrl && (
+              <p className="text-xs text-red-500 mt-2">{errors.imageUrl}</p>
+            )}
           </div>
 
           {/* Basic Info */}
@@ -481,7 +580,7 @@ export function ProductForm() {
             </a>
             <Button
               type="submit"
-              disabled={isPending}
+              disabled={isPending || uploadImage.isPending}
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold gap-2 min-w-[120px]"
               data-ocid="product-submit-btn"
             >
@@ -489,6 +588,11 @@ export function ProductForm() {
                 <span className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                   Saving...
+                </span>
+              ) : uploadImage.isPending ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  Uploading...
                 </span>
               ) : isEdit ? (
                 "Save Changes"

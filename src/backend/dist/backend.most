@@ -1,8 +1,15 @@
 // Version: 1.0.0
 type Category__618347219 = {#clothes; #shoes; #underwear};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
 type Gender__343113915 = {#female; #male; #unisex};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
 type Nat__490723111 = Nat__920180692;
 type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
 type OrderItem__419350014 =
   {priceAtPurchase : Nat; productId : Nat; quantity : Nat};
 type OrderStatus__340549605 =
@@ -41,6 +48,11 @@ type ShippingAddress__187559322 =
   };
 actor {
   stable adminPasswordHash : {var value : Text};
+  stable imageTypes :
+    {var root : Node__46230540<Nat, Text>; var size : Nat__490723111};
+  stable images :
+    {var root : Node__46230540<Nat, Blob>; var size : Nat__490723111};
+  stable nextImageId : {var value : Nat};
   stable nextOrderId : {var value : Nat};
   stable nextProductId : {var value : Nat};
   stable orders :

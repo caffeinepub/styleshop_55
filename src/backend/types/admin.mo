@@ -42,4 +42,10 @@ module {
     #ok;
     #err : Text;
   };
+
+  // Result of an image upload — returns the URL to use as imageUrl
+  public type AdminUploadResult = {
+    #ok : { url : Text };
+    #err : Text;
+  };
 };

@@ -75,6 +75,10 @@ export const UpdateProductRequest = IDL.Record({
   'colors' : IDL.Vec(IDL.Text),
   'price' : IDL.Nat,
 });
+export const AdminUploadResult = IDL.Variant({
+  'ok' : IDL.Record({ 'url' : IDL.Text }),
+  'err' : IDL.Text,
+});
 export const ShippingAddress = IDL.Record({
   'country' : IDL.Text,
   'city' : IDL.Text,
@@ -113,6 +117,17 @@ export const Order = IDL.Record({
   'shippingAddress' : ShippingAddress,
   'items' : IDL.Vec(OrderItem),
 });
+export const HttpRequest = IDL.Record({
+  'url' : IDL.Text,
+  'method' : IDL.Text,
+  'body' : IDL.Vec(IDL.Nat8),
+  'headers' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+});
+export const HttpResponse = IDL.Record({
+  'body' : IDL.Vec(IDL.Nat8),
+  'headers' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  'status_code' : IDL.Nat16,
+});
 
 export const idlService = IDL.Service({
   'adminCreateProduct' : IDL.Func(
@@ -130,7 +145,11 @@ export const idlService = IDL.Service({
       [AdminResult],
       [],
     ),
-  'adminUploadImage' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
+  'adminUploadImage' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],
+      [AdminUploadResult],
+      [],
+    ),
   'createOrder' : IDL.Func([CreateOrderRequest], [OrderConfirmation], []),
   'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(Order)], ['query']),
   'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
@@ -143,6 +162,7 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'hasAdminPassword' : IDL.Func([], [IDL.Bool], ['query']),
+  'http_request' : IDL.Func([HttpRequest], [HttpResponse], ['query']),
   'searchProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
   'setAdminPassword' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
 });
@@ -217,6 +237,10 @@ export const idlFactory = ({ IDL }) => {
     'colors' : IDL.Vec(IDL.Text),
     'price' : IDL.Nat,
   });
+  const AdminUploadResult = IDL.Variant({
+    'ok' : IDL.Record({ 'url' : IDL.Text }),
+    'err' : IDL.Text,
+  });
   const ShippingAddress = IDL.Record({
     'country' : IDL.Text,
     'city' : IDL.Text,
@@ -255,6 +279,17 @@ export const idlFactory = ({ IDL }) => {
     'shippingAddress' : ShippingAddress,
     'items' : IDL.Vec(OrderItem),
   });
+  const HttpRequest = IDL.Record({
+    'url' : IDL.Text,
+    'method' : IDL.Text,
+    'body' : IDL.Vec(IDL.Nat8),
+    'headers' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+  });
+  const HttpResponse = IDL.Record({
+    'body' : IDL.Vec(IDL.Nat8),
+    'headers' : IDL.Vec(IDL.Tuple(IDL.Text, IDL.Text)),
+    'status_code' : IDL.Nat16,
+  });
   
   return IDL.Service({
     'adminCreateProduct' : IDL.Func(
@@ -272,7 +307,11 @@ export const idlFactory = ({ IDL }) => {
         [AdminResult],
         [],
       ),
-    'adminUploadImage' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
+    'adminUploadImage' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],
+        [AdminUploadResult],
+        [],
+      ),
     'createOrder' : IDL.Func([CreateOrderRequest], [OrderConfirmation], []),
     'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(Order)], ['query']),
     'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
@@ -289,6 +328,7 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'hasAdminPassword' : IDL.Func([], [IDL.Bool], ['query']),
+    'http_request' : IDL.Func([HttpRequest], [HttpResponse], ['query']),
     'searchProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
     'setAdminPassword' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
   });

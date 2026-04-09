@@ -5,6 +5,12 @@ import { motion } from "motion/react";
 import { useCartStore } from "../store/cartStore";
 import type { Product } from "../types";
 
+function resolveImageUrl(url: string): string {
+  if (!url) return "/assets/images/placeholder.svg";
+  if (url.startsWith("/images/")) return `${window.location.origin}${url}`;
+  return url;
+}
+
 function formatPrice(cents: number) {
   return `₦${(cents / 100).toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
 }
@@ -62,7 +68,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
         {/* Image */}
         <div className="relative aspect-[3/4] overflow-hidden bg-muted">
           <img
-            src={product.imageUrl}
+            src={resolveImageUrl(product.imageUrl)}
             alt={product.name}
             className="w-full h-full object-cover product-card-img"
             loading="lazy"
