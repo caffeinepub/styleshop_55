@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -16,6 +15,52 @@ interface HeaderProps {
   onCategoryChange: (c: Category) => void;
   searchTerm: string;
   onSearchChange: (term: string) => void;
+}
+
+function DWMonogram({ size = 48 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Dammy's Wardrobe logo"
+      role="img"
+    >
+      {/* Outer circle ring */}
+      <circle
+        cx="24"
+        cy="24"
+        r="22.5"
+        stroke="oklch(var(--accent))"
+        strokeWidth="1.5"
+        fill="oklch(var(--accent))"
+      />
+      {/* Inner subtle highlight ring */}
+      <circle
+        cx="24"
+        cy="24"
+        r="20"
+        stroke="oklch(var(--accent-foreground) / 0.2)"
+        strokeWidth="0.75"
+        fill="none"
+      />
+      {/* DW monogram text */}
+      <text
+        x="24"
+        y="30"
+        textAnchor="middle"
+        fontFamily="Space Grotesk, system-ui, sans-serif"
+        fontWeight="800"
+        fontSize="16"
+        letterSpacing="-0.5"
+        fill="oklch(var(--accent-foreground))"
+      >
+        DW
+      </text>
+    </svg>
+  );
 }
 
 export function Header({
@@ -49,18 +94,27 @@ export function Header({
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border shadow-xs">
       {/* Main header row */}
-      <div className="flex items-center gap-4 px-4 md:px-6 lg:px-8 h-16">
-        {/* Logo */}
+      <div className="flex items-center gap-3 px-4 md:px-6 lg:px-8 h-16">
+        {/* Logo mark + wordmark */}
         <Link
           to="/"
-          className="shrink-0 flex items-center gap-1 mr-2 md:mr-6"
+          className="shrink-0 flex items-center gap-2.5 mr-2 md:mr-6 hover:opacity-90 transition-opacity duration-200"
           data-ocid="nav-logo"
+          aria-label="Dammy's Wardrobe — go to homepage"
         >
-          <span className="font-display text-xl font-bold tracking-tight text-foreground">
-            Dammy's
+          {/* DW circular badge */}
+          <span className="shrink-0 drop-shadow-sm" data-ocid="nav-logo-badge">
+            <DWMonogram size={40} />
           </span>
-          <span className="font-display text-xl font-bold tracking-tight text-accent">
-            &nbsp;Wardrobe
+
+          {/* Wordmark — hidden on very small screens, shown from sm up */}
+          <span className="hidden sm:flex flex-col leading-none">
+            <span className="font-display text-[15px] font-bold tracking-tight text-foreground">
+              Dammy's
+            </span>
+            <span className="font-display text-[15px] font-bold tracking-tight text-accent">
+              Wardrobe
+            </span>
           </span>
         </Link>
 

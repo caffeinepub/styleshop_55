@@ -10,6 +10,11 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
+export interface AdminLoginRequest { 'password' : string }
+export type AdminLoginResult = { 'ok' : { 'token' : string } } |
+  { 'err' : string };
+export type AdminResult = { 'ok' : null } |
+  { 'err' : string };
 export type Category = { 'clothes' : null } |
   { 'shoes' : null } |
   { 'underwear' : null };
@@ -18,9 +23,29 @@ export interface CreateOrderRequest {
   'shippingAddress' : ShippingAddress,
   'items' : Array<OrderItem>,
 }
+export interface CreateProductRequest {
+  'inStock' : boolean,
+  'name' : string,
+  'description' : string,
+  'sizes' : Array<string>,
+  'imageUrl' : string,
+  'gender' : { 'female' : null } |
+    { 'male' : null } |
+    { 'unisex' : null },
+  'category' : { 'clothes' : null } |
+    { 'shoes' : null } |
+    { 'underwear' : null },
+  'colors' : Array<string>,
+  'price' : bigint,
+}
 export type Gender = { 'female' : null } |
   { 'male' : null } |
   { 'unisex' : null };
+export interface ImageEntry {
+  'id' : bigint,
+  'data' : Uint8Array,
+  'mimeType' : string,
+}
 export interface Order {
   'id' : bigint,
   'status' : OrderStatus,
@@ -64,8 +89,40 @@ export interface ShippingAddress {
   'addressLine1' : string,
   'addressLine2' : string,
 }
+export interface UpdateProductRequest {
+  'id' : bigint,
+  'inStock' : boolean,
+  'name' : string,
+  'description' : string,
+  'sizes' : Array<string>,
+  'imageUrl' : string,
+  'gender' : { 'female' : null } |
+    { 'male' : null } |
+    { 'unisex' : null },
+  'category' : { 'clothes' : null } |
+    { 'shoes' : null } |
+    { 'underwear' : null },
+  'colors' : Array<string>,
+  'price' : bigint,
+}
+export type UploadImageResult = { 'ok' : { 'url' : string } } |
+  { 'err' : string };
 export interface _SERVICE {
+  'adminCreateProduct' : ActorMethod<[string, CreateProductRequest], Product>,
+  'adminDeleteProduct' : ActorMethod<[string, bigint], AdminResult>,
+  'adminGetProducts' : ActorMethod<[string], Array<Product>>,
+  'adminLogin' : ActorMethod<[AdminLoginRequest], AdminLoginResult>,
+  'adminLogout' : ActorMethod<[string], undefined>,
+  'adminUpdateProduct' : ActorMethod<
+    [string, UpdateProductRequest],
+    AdminResult
+  >,
+  'adminUploadImage' : ActorMethod<
+    [string, string, Uint8Array],
+    UploadImageResult
+  >,
   'createOrder' : ActorMethod<[CreateOrderRequest], OrderConfirmation>,
+  'getImage' : ActorMethod<[bigint], [] | [ImageEntry]>,
   'getOrder' : ActorMethod<[bigint], [] | [Order]>,
   'getProduct' : ActorMethod<[bigint], [] | [Product]>,
   'getProducts' : ActorMethod<[], Array<Product>>,
@@ -75,7 +132,9 @@ export interface _SERVICE {
     [Gender, Category],
     Array<Product>
   >,
+  'hasAdminPassword' : ActorMethod<[], boolean>,
   'searchProducts' : ActorMethod<[string], Array<Product>>,
+  'setAdminPassword' : ActorMethod<[string, string], AdminResult>,
 }
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];

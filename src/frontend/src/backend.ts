@@ -89,6 +89,21 @@ export class ExternalBlob {
         return this;
     }
 }
+export interface UpdateProductRequest {
+    id: bigint;
+    inStock: boolean;
+    name: string;
+    description: string;
+    sizes: Array<string>;
+    imageUrl: string;
+    gender: Variant_female_male_unisex;
+    category: Variant_clothes_shoes_underwear;
+    colors: Array<string>;
+    price: bigint;
+}
+export interface AdminLoginRequest {
+    password: string;
+}
 export interface ShippingAddress {
     country: string;
     city: string;
@@ -103,14 +118,10 @@ export interface OrderItem {
     quantity: bigint;
     priceAtPurchase: bigint;
 }
-export interface OrderConfirmation {
-    estimatedDelivery: string;
-    orderId: bigint;
-}
-export interface CreateOrderRequest {
-    total: bigint;
-    shippingAddress: ShippingAddress;
-    items: Array<OrderItem>;
+export interface ImageEntry {
+    id: bigint;
+    data: Uint8Array;
+    mimeType: string;
 }
 export interface Order {
     id: bigint;
@@ -120,6 +131,51 @@ export interface Order {
     shippingAddress: ShippingAddress;
     items: Array<OrderItem>;
 }
+export type AdminLoginResult = {
+    __kind__: "ok";
+    ok: {
+        token: string;
+    };
+} | {
+    __kind__: "err";
+    err: string;
+};
+export interface CreateProductRequest {
+    inStock: boolean;
+    name: string;
+    description: string;
+    sizes: Array<string>;
+    imageUrl: string;
+    gender: Variant_female_male_unisex;
+    category: Variant_clothes_shoes_underwear;
+    colors: Array<string>;
+    price: bigint;
+}
+export type UploadImageResult = {
+    __kind__: "ok";
+    ok: {
+        url: string;
+    };
+} | {
+    __kind__: "err";
+    err: string;
+};
+export interface OrderConfirmation {
+    estimatedDelivery: string;
+    orderId: bigint;
+}
+export interface CreateOrderRequest {
+    total: bigint;
+    shippingAddress: ShippingAddress;
+    items: Array<OrderItem>;
+}
+export type AdminResult = {
+    __kind__: "ok";
+    ok: null;
+} | {
+    __kind__: "err";
+    err: string;
+};
 export interface Product {
     id: bigint;
     inStock: boolean;
@@ -132,16 +188,6 @@ export interface Product {
     colors: Array<string>;
     price: bigint;
 }
-export enum Category {
-    clothes = "clothes",
-    shoes = "shoes",
-    underwear = "underwear"
-}
-export enum Gender {
-    female = "female",
-    male = "male",
-    unisex = "unisex"
-}
 export enum OrderStatus {
     shipped = "shipped",
     cancelled = "cancelled",
@@ -149,19 +195,137 @@ export enum OrderStatus {
     delivered = "delivered",
     confirmed = "confirmed"
 }
+export enum Variant_clothes_shoes_underwear {
+    clothes = "clothes",
+    shoes = "shoes",
+    underwear = "underwear"
+}
+export enum Variant_female_male_unisex {
+    female = "female",
+    male = "male",
+    unisex = "unisex"
+}
 export interface backendInterface {
+    adminCreateProduct(token: string, req: CreateProductRequest): Promise<Product>;
+    adminDeleteProduct(token: string, id: bigint): Promise<AdminResult>;
+    adminGetProducts(token: string): Promise<Array<Product>>;
+    adminLogin(req: AdminLoginRequest): Promise<AdminLoginResult>;
+    adminLogout(token: string): Promise<void>;
+    adminUpdateProduct(token: string, req: UpdateProductRequest): Promise<AdminResult>;
+    adminUploadImage(token: string, mimeType: string, data: Uint8Array): Promise<UploadImageResult>;
     createOrder(req: CreateOrderRequest): Promise<OrderConfirmation>;
+    getImage(id: bigint): Promise<ImageEntry | null>;
     getOrder(id: bigint): Promise<Order | null>;
     getProduct(id: bigint): Promise<Product | null>;
     getProducts(): Promise<Array<Product>>;
     getProductsByCategory(category: Category): Promise<Array<Product>>;
     getProductsByGender(gender: Gender): Promise<Array<Product>>;
     getProductsByGenderAndCategory(gender: Gender, category: Category): Promise<Array<Product>>;
+    hasAdminPassword(): Promise<boolean>;
     searchProducts(term: string): Promise<Array<Product>>;
+    setAdminPassword(token: string, newPassword: string): Promise<AdminResult>;
 }
-import type { Category as _Category, Gender as _Gender, Order as _Order, OrderItem as _OrderItem, OrderStatus as _OrderStatus, Product as _Product, ShippingAddress as _ShippingAddress } from "./declarations/backend.did.d.ts";
+import type { AdminLoginResult as _AdminLoginResult, AdminResult as _AdminResult, Category as _Category, CreateProductRequest as _CreateProductRequest, Gender as _Gender, ImageEntry as _ImageEntry, Order as _Order, OrderItem as _OrderItem, OrderStatus as _OrderStatus, Product as _Product, ShippingAddress as _ShippingAddress, UpdateProductRequest as _UpdateProductRequest, UploadImageResult as _UploadImageResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
+    async adminCreateProduct(arg0: string, arg1: CreateProductRequest): Promise<Product> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminCreateProduct(arg0, to_candid_CreateProductRequest_n1(this._uploadFile, this._downloadFile, arg1));
+                return from_candid_Product_n5(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminCreateProduct(arg0, to_candid_CreateProductRequest_n1(this._uploadFile, this._downloadFile, arg1));
+            return from_candid_Product_n5(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async adminDeleteProduct(arg0: string, arg1: bigint): Promise<AdminResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminDeleteProduct(arg0, arg1);
+                return from_candid_AdminResult_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminDeleteProduct(arg0, arg1);
+            return from_candid_AdminResult_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async adminGetProducts(arg0: string): Promise<Array<Product>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminGetProducts(arg0);
+                return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminGetProducts(arg0);
+            return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async adminLogin(arg0: AdminLoginRequest): Promise<AdminLoginResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminLogin(arg0);
+                return from_candid_AdminLoginResult_n14(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminLogin(arg0);
+            return from_candid_AdminLoginResult_n14(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async adminLogout(arg0: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminLogout(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminLogout(arg0);
+            return result;
+        }
+    }
+    async adminUpdateProduct(arg0: string, arg1: UpdateProductRequest): Promise<AdminResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminUpdateProduct(arg0, to_candid_UpdateProductRequest_n16(this._uploadFile, this._downloadFile, arg1));
+                return from_candid_AdminResult_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminUpdateProduct(arg0, to_candid_UpdateProductRequest_n16(this._uploadFile, this._downloadFile, arg1));
+            return from_candid_AdminResult_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async adminUploadImage(arg0: string, arg1: string, arg2: Uint8Array): Promise<UploadImageResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.adminUploadImage(arg0, arg1, arg2);
+                return from_candid_UploadImageResult_n18(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.adminUploadImage(arg0, arg1, arg2);
+            return from_candid_UploadImageResult_n18(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async createOrder(arg0: CreateOrderRequest): Promise<OrderConfirmation> {
         if (this.processError) {
             try {
@@ -176,32 +340,46 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getImage(arg0: bigint): Promise<ImageEntry | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getImage(arg0);
+                return from_candid_opt_n20(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getImage(arg0);
+            return from_candid_opt_n20(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async getOrder(arg0: bigint): Promise<Order | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getOrder(arg0);
-                return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getOrder(arg0);
-            return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
         }
     }
     async getProduct(arg0: bigint): Promise<Product | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getProduct(arg0);
-                return from_candid_opt_n6(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n26(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getProduct(arg0);
-            return from_candid_opt_n6(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n26(this._uploadFile, this._downloadFile, result);
         }
     }
     async getProducts(): Promise<Array<Product>> {
@@ -221,43 +399,57 @@ export class Backend implements backendInterface {
     async getProductsByCategory(arg0: Category): Promise<Array<Product>> {
         if (this.processError) {
             try {
-                const result = await this.actor.getProductsByCategory(to_candid_Category_n14(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.getProductsByCategory(to_candid_Category_n27(this._uploadFile, this._downloadFile, arg0));
                 return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getProductsByCategory(to_candid_Category_n14(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.getProductsByCategory(to_candid_Category_n27(this._uploadFile, this._downloadFile, arg0));
             return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
         }
     }
     async getProductsByGender(arg0: Gender): Promise<Array<Product>> {
         if (this.processError) {
             try {
-                const result = await this.actor.getProductsByGender(to_candid_Gender_n16(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.getProductsByGender(to_candid_Gender_n28(this._uploadFile, this._downloadFile, arg0));
                 return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getProductsByGender(to_candid_Gender_n16(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.getProductsByGender(to_candid_Gender_n28(this._uploadFile, this._downloadFile, arg0));
             return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
         }
     }
     async getProductsByGenderAndCategory(arg0: Gender, arg1: Category): Promise<Array<Product>> {
         if (this.processError) {
             try {
-                const result = await this.actor.getProductsByGenderAndCategory(to_candid_Gender_n16(this._uploadFile, this._downloadFile, arg0), to_candid_Category_n14(this._uploadFile, this._downloadFile, arg1));
+                const result = await this.actor.getProductsByGenderAndCategory(to_candid_Gender_n28(this._uploadFile, this._downloadFile, arg0), to_candid_Category_n27(this._uploadFile, this._downloadFile, arg1));
                 return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getProductsByGenderAndCategory(to_candid_Gender_n16(this._uploadFile, this._downloadFile, arg0), to_candid_Category_n14(this._uploadFile, this._downloadFile, arg1));
+            const result = await this.actor.getProductsByGenderAndCategory(to_candid_Gender_n28(this._uploadFile, this._downloadFile, arg0), to_candid_Category_n27(this._uploadFile, this._downloadFile, arg1));
             return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async hasAdminPassword(): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.hasAdminPassword();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.hasAdminPassword();
+            return result;
         }
     }
     async searchProducts(arg0: string): Promise<Array<Product>> {
@@ -274,29 +466,55 @@ export class Backend implements backendInterface {
             return from_candid_vec_n13(this._uploadFile, this._downloadFile, result);
         }
     }
+    async setAdminPassword(arg0: string, arg1: string): Promise<AdminResult> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.setAdminPassword(arg0, arg1);
+                return from_candid_AdminResult_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.setAdminPassword(arg0, arg1);
+            return from_candid_AdminResult_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
 }
-function from_candid_Category_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Category): Category {
+function from_candid_AdminLoginResult_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _AdminLoginResult): AdminLoginResult {
+    return from_candid_variant_n15(_uploadFile, _downloadFile, value);
+}
+function from_candid_AdminResult_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _AdminResult): AdminResult {
     return from_candid_variant_n12(_uploadFile, _downloadFile, value);
 }
-function from_candid_Gender_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Gender): Gender {
+function from_candid_Category_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Category): Category {
     return from_candid_variant_n10(_uploadFile, _downloadFile, value);
 }
-function from_candid_OrderStatus_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _OrderStatus): OrderStatus {
-    return from_candid_variant_n5(_uploadFile, _downloadFile, value);
+function from_candid_Gender_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Gender): Gender {
+    return from_candid_variant_n8(_uploadFile, _downloadFile, value);
 }
-function from_candid_Order_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Order): Order {
-    return from_candid_record_n3(_uploadFile, _downloadFile, value);
+function from_candid_OrderStatus_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _OrderStatus): OrderStatus {
+    return from_candid_variant_n25(_uploadFile, _downloadFile, value);
 }
-function from_candid_Product_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Product): Product {
-    return from_candid_record_n8(_uploadFile, _downloadFile, value);
+function from_candid_Order_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Order): Order {
+    return from_candid_record_n23(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Order]): Order | null {
-    return value.length === 0 ? null : from_candid_Order_n2(_uploadFile, _downloadFile, value[0]);
+function from_candid_Product_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Product): Product {
+    return from_candid_record_n6(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Product]): Product | null {
-    return value.length === 0 ? null : from_candid_Product_n7(_uploadFile, _downloadFile, value[0]);
+function from_candid_UploadImageResult_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UploadImageResult): UploadImageResult {
+    return from_candid_variant_n19(_uploadFile, _downloadFile, value);
 }
-function from_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_opt_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_ImageEntry]): ImageEntry | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Order]): Order | null {
+    return value.length === 0 ? null : from_candid_Order_n22(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n26(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Product]): Product | null {
+    return value.length === 0 ? null : from_candid_Product_n5(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_record_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: bigint;
     status: _OrderStatus;
     total: bigint;
@@ -313,14 +531,14 @@ function from_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint
 } {
     return {
         id: value.id,
-        status: from_candid_OrderStatus_n4(_uploadFile, _downloadFile, value.status),
+        status: from_candid_OrderStatus_n24(_uploadFile, _downloadFile, value.status),
         total: value.total,
         timestamp: value.timestamp,
         shippingAddress: value.shippingAddress,
         items: value.items
     };
 }
-function from_candid_record_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: bigint;
     inStock: boolean;
     name: string;
@@ -350,31 +568,87 @@ function from_candid_record_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint
         description: value.description,
         sizes: value.sizes,
         imageUrl: value.imageUrl,
-        gender: from_candid_Gender_n9(_uploadFile, _downloadFile, value.gender),
-        category: from_candid_Category_n11(_uploadFile, _downloadFile, value.category),
+        gender: from_candid_Gender_n7(_uploadFile, _downloadFile, value.gender),
+        category: from_candid_Category_n9(_uploadFile, _downloadFile, value.category),
         colors: value.colors,
         price: value.price
     };
 }
 function from_candid_variant_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    female: null;
-} | {
-    male: null;
-} | {
-    unisex: null;
-}): Gender {
-    return "female" in value ? Gender.female : "male" in value ? Gender.male : "unisex" in value ? Gender.unisex : value;
-}
-function from_candid_variant_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     clothes: null;
 } | {
     shoes: null;
 } | {
     underwear: null;
-}): Category {
-    return "clothes" in value ? Category.clothes : "shoes" in value ? Category.shoes : "underwear" in value ? Category.underwear : value;
+}): Variant_clothes_shoes_underwear {
+    return "clothes" in value ? Variant_clothes_shoes_underwear.clothes : "shoes" in value ? Variant_clothes_shoes_underwear.shoes : "underwear" in value ? Variant_clothes_shoes_underwear.underwear : value;
 }
-function from_candid_variant_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_variant_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: null;
+} | {
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: null;
+} | {
+    __kind__: "err";
+    err: string;
+} {
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
+    } : value;
+}
+function from_candid_variant_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: {
+        token: string;
+    };
+} | {
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: {
+        token: string;
+    };
+} | {
+    __kind__: "err";
+    err: string;
+} {
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
+    } : value;
+}
+function from_candid_variant_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: {
+        url: string;
+    };
+} | {
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: {
+        url: string;
+    };
+} | {
+    __kind__: "err";
+    err: string;
+} {
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
+    } : value;
+}
+function from_candid_variant_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     shipped: null;
 } | {
     cancelled: null;
@@ -387,43 +661,151 @@ function from_candid_variant_n5(_uploadFile: (file: ExternalBlob) => Promise<Uin
 }): OrderStatus {
     return "shipped" in value ? OrderStatus.shipped : "cancelled" in value ? OrderStatus.cancelled : "pending" in value ? OrderStatus.pending : "delivered" in value ? OrderStatus.delivered : "confirmed" in value ? OrderStatus.confirmed : value;
 }
+function from_candid_variant_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    female: null;
+} | {
+    male: null;
+} | {
+    unisex: null;
+}): Variant_female_male_unisex {
+    return "female" in value ? Variant_female_male_unisex.female : "male" in value ? Variant_female_male_unisex.male : "unisex" in value ? Variant_female_male_unisex.unisex : value;
+}
 function from_candid_vec_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Product>): Array<Product> {
-    return value.map((x)=>from_candid_Product_n7(_uploadFile, _downloadFile, x));
+    return value.map((x)=>from_candid_Product_n5(_uploadFile, _downloadFile, x));
 }
-function to_candid_Category_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Category): _Category {
-    return to_candid_variant_n15(_uploadFile, _downloadFile, value);
+function to_candid_Category_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Category): _Category {
+    return to_candid_variant_n4(_uploadFile, _downloadFile, value);
 }
-function to_candid_Gender_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Gender): _Gender {
-    return to_candid_variant_n17(_uploadFile, _downloadFile, value);
+function to_candid_CreateProductRequest_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: CreateProductRequest): _CreateProductRequest {
+    return to_candid_record_n2(_uploadFile, _downloadFile, value);
 }
-function to_candid_variant_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Category): {
-    clothes: null;
-} | {
-    shoes: null;
-} | {
-    underwear: null;
+function to_candid_Gender_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Gender): _Gender {
+    return to_candid_variant_n3(_uploadFile, _downloadFile, value);
+}
+function to_candid_UpdateProductRequest_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UpdateProductRequest): _UpdateProductRequest {
+    return to_candid_record_n17(_uploadFile, _downloadFile, value);
+}
+function to_candid_record_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: bigint;
+    inStock: boolean;
+    name: string;
+    description: string;
+    sizes: Array<string>;
+    imageUrl: string;
+    gender: Variant_female_male_unisex;
+    category: Variant_clothes_shoes_underwear;
+    colors: Array<string>;
+    price: bigint;
+}): {
+    id: bigint;
+    inStock: boolean;
+    name: string;
+    description: string;
+    sizes: Array<string>;
+    imageUrl: string;
+    gender: {
+        female: null;
+    } | {
+        male: null;
+    } | {
+        unisex: null;
+    };
+    category: {
+        clothes: null;
+    } | {
+        shoes: null;
+    } | {
+        underwear: null;
+    };
+    colors: Array<string>;
+    price: bigint;
 } {
-    return value == Category.clothes ? {
-        clothes: null
-    } : value == Category.shoes ? {
-        shoes: null
-    } : value == Category.underwear ? {
-        underwear: null
-    } : value;
+    return {
+        id: value.id,
+        inStock: value.inStock,
+        name: value.name,
+        description: value.description,
+        sizes: value.sizes,
+        imageUrl: value.imageUrl,
+        gender: to_candid_variant_n3(_uploadFile, _downloadFile, value.gender),
+        category: to_candid_variant_n4(_uploadFile, _downloadFile, value.category),
+        colors: value.colors,
+        price: value.price
+    };
 }
-function to_candid_variant_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Gender): {
+function to_candid_record_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    inStock: boolean;
+    name: string;
+    description: string;
+    sizes: Array<string>;
+    imageUrl: string;
+    gender: Variant_female_male_unisex;
+    category: Variant_clothes_shoes_underwear;
+    colors: Array<string>;
+    price: bigint;
+}): {
+    inStock: boolean;
+    name: string;
+    description: string;
+    sizes: Array<string>;
+    imageUrl: string;
+    gender: {
+        female: null;
+    } | {
+        male: null;
+    } | {
+        unisex: null;
+    };
+    category: {
+        clothes: null;
+    } | {
+        shoes: null;
+    } | {
+        underwear: null;
+    };
+    colors: Array<string>;
+    price: bigint;
+} {
+    return {
+        inStock: value.inStock,
+        name: value.name,
+        description: value.description,
+        sizes: value.sizes,
+        imageUrl: value.imageUrl,
+        gender: to_candid_variant_n3(_uploadFile, _downloadFile, value.gender),
+        category: to_candid_variant_n4(_uploadFile, _downloadFile, value.category),
+        colors: value.colors,
+        price: value.price
+    };
+}
+function to_candid_variant_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Variant_female_male_unisex): {
     female: null;
 } | {
     male: null;
 } | {
     unisex: null;
 } {
-    return value == Gender.female ? {
+    return value == Variant_female_male_unisex.female ? {
         female: null
-    } : value == Gender.male ? {
+    } : value == Variant_female_male_unisex.male ? {
         male: null
-    } : value == Gender.unisex ? {
+    } : value == Variant_female_male_unisex.unisex ? {
         unisex: null
+    } : value;
+}
+function to_candid_variant_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Variant_clothes_shoes_underwear): {
+    clothes: null;
+} | {
+    shoes: null;
+} | {
+    underwear: null;
+} {
+    return value == Variant_clothes_shoes_underwear.clothes ? {
+        clothes: null
+    } : value == Variant_clothes_shoes_underwear.shoes ? {
+        shoes: null
+    } : value == Variant_clothes_shoes_underwear.underwear ? {
+        underwear: null
     } : value;
 }
 export interface CreateActorOptions {

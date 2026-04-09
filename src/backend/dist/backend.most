@@ -1,6 +1,7 @@
 // Version: 1.0.0
 type Category__618347219 = {#clothes; #shoes; #underwear};
 type Gender__343113915 = {#female; #male; #unisex};
+type ImageEntry__525861249 = {data : Blob; id : Nat; mimeType : Text};
 type Nat__490723111 = Nat__920180692;
 type Nat__920180692 = Nat;
 type OrderItem__419350014 =
@@ -40,6 +41,14 @@ type ShippingAddress__187559322 =
     state : Text
   };
 actor {
+  stable adminPasswordHash : {var value : Text};
+  stable images :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?ImageEntry__525861249]];
+      var elementIndex : Nat__490723111
+    };
+  stable nextImageId : {var value : Nat};
   stable nextOrderId : {var value : Nat};
   stable nextProductId : {var value : Nat};
   stable orders :
@@ -53,5 +62,12 @@ actor {
       var blockIndex : Nat__490723111;
       var blocks : [var [var ?Product__129602263]];
       var elementIndex : Nat__490723111
-    }
+    };
+  stable sessionTokens :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Text]];
+      var elementIndex : Nat__490723111
+    };
+  stable tokenCounter : {var value : Nat}
 };

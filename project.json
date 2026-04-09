@@ -1,22 +1,26 @@
 {
-  "overview": "A clothing storefront for browsing and buying clothes, shoes, and underwear for males and females. No login required — anyone can browse, add items to cart, and checkout with Stripe.",
+  "overview": "Dammy's Wardrobe is an online clothing storefront selling clothes, shoes, and underwear for males and females. Customers can browse and purchase without creating an account. The store owner manages products through a password-protected admin panel with image uploads, pricing in Nigerian Naira, and full product CRUD.",
   "features": [
-    "Product grid with filtering by gender and type",
-    "Product detail pages with images and size options",
-    "Persistent shopping cart",
-    "Stripe checkout and order confirmation",
-    "Search by name or description",
-    "Mobile-responsive design",
-    "Sample products for clothes, shoes, and underwear"
+    "Product grid with gender and category filters",
+    "Product detail pages with size selection and Add to Cart",
+    "Persistent shopping cart and Stripe checkout",
+    "Real-time product search",
+    "WhatsApp contact button in footer",
+    "Prices displayed in Nigerian Naira (₦)",
+    "Password-protected admin panel",
+    "Admin product management: create, edit, delete products",
+    "Product image uploads via object storage",
+    "Mobile-responsive design"
   ],
   "category": "ecommerce",
   "tags": [
     "ecommerce",
-    "storefront",
-    "clothing",
-    "shopping",
     "fashion",
-    "stripe"
+    "clothing",
+    "nigeria",
+    "admin-panel",
+    "storefront",
+    "product-management"
   ],
-  "last_updated": "2026-04-08T17:49:24.103Z"
+  "last_updated": "2026-04-08T20:22:14.478Z"
 }

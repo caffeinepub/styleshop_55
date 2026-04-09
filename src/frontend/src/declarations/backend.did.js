@@ -8,43 +8,24 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
-export const ShippingAddress = IDL.Record({
-  'country' : IDL.Text,
-  'city' : IDL.Text,
-  'postalCode' : IDL.Text,
-  'fullName' : IDL.Text,
-  'state' : IDL.Text,
-  'addressLine1' : IDL.Text,
-  'addressLine2' : IDL.Text,
-});
-export const OrderItem = IDL.Record({
-  'productId' : IDL.Nat,
-  'quantity' : IDL.Nat,
-  'priceAtPurchase' : IDL.Nat,
-});
-export const CreateOrderRequest = IDL.Record({
-  'total' : IDL.Nat,
-  'shippingAddress' : ShippingAddress,
-  'items' : IDL.Vec(OrderItem),
-});
-export const OrderConfirmation = IDL.Record({
-  'estimatedDelivery' : IDL.Text,
-  'orderId' : IDL.Nat,
-});
-export const OrderStatus = IDL.Variant({
-  'shipped' : IDL.Null,
-  'cancelled' : IDL.Null,
-  'pending' : IDL.Null,
-  'delivered' : IDL.Null,
-  'confirmed' : IDL.Null,
-});
-export const Order = IDL.Record({
-  'id' : IDL.Nat,
-  'status' : OrderStatus,
-  'total' : IDL.Nat,
-  'timestamp' : IDL.Int,
-  'shippingAddress' : ShippingAddress,
-  'items' : IDL.Vec(OrderItem),
+export const CreateProductRequest = IDL.Record({
+  'inStock' : IDL.Bool,
+  'name' : IDL.Text,
+  'description' : IDL.Text,
+  'sizes' : IDL.Vec(IDL.Text),
+  'imageUrl' : IDL.Text,
+  'gender' : IDL.Variant({
+    'female' : IDL.Null,
+    'male' : IDL.Null,
+    'unisex' : IDL.Null,
+  }),
+  'category' : IDL.Variant({
+    'clothes' : IDL.Null,
+    'shoes' : IDL.Null,
+    'underwear' : IDL.Null,
+  }),
+  'colors' : IDL.Vec(IDL.Text),
+  'price' : IDL.Nat,
 });
 export const Gender = IDL.Variant({
   'female' : IDL.Null,
@@ -68,9 +49,102 @@ export const Product = IDL.Record({
   'colors' : IDL.Vec(IDL.Text),
   'price' : IDL.Nat,
 });
+export const AdminResult = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
+export const AdminLoginRequest = IDL.Record({ 'password' : IDL.Text });
+export const AdminLoginResult = IDL.Variant({
+  'ok' : IDL.Record({ 'token' : IDL.Text }),
+  'err' : IDL.Text,
+});
+export const UpdateProductRequest = IDL.Record({
+  'id' : IDL.Nat,
+  'inStock' : IDL.Bool,
+  'name' : IDL.Text,
+  'description' : IDL.Text,
+  'sizes' : IDL.Vec(IDL.Text),
+  'imageUrl' : IDL.Text,
+  'gender' : IDL.Variant({
+    'female' : IDL.Null,
+    'male' : IDL.Null,
+    'unisex' : IDL.Null,
+  }),
+  'category' : IDL.Variant({
+    'clothes' : IDL.Null,
+    'shoes' : IDL.Null,
+    'underwear' : IDL.Null,
+  }),
+  'colors' : IDL.Vec(IDL.Text),
+  'price' : IDL.Nat,
+});
+export const UploadImageResult = IDL.Variant({
+  'ok' : IDL.Record({ 'url' : IDL.Text }),
+  'err' : IDL.Text,
+});
+export const ShippingAddress = IDL.Record({
+  'country' : IDL.Text,
+  'city' : IDL.Text,
+  'postalCode' : IDL.Text,
+  'fullName' : IDL.Text,
+  'state' : IDL.Text,
+  'addressLine1' : IDL.Text,
+  'addressLine2' : IDL.Text,
+});
+export const OrderItem = IDL.Record({
+  'productId' : IDL.Nat,
+  'quantity' : IDL.Nat,
+  'priceAtPurchase' : IDL.Nat,
+});
+export const CreateOrderRequest = IDL.Record({
+  'total' : IDL.Nat,
+  'shippingAddress' : ShippingAddress,
+  'items' : IDL.Vec(OrderItem),
+});
+export const OrderConfirmation = IDL.Record({
+  'estimatedDelivery' : IDL.Text,
+  'orderId' : IDL.Nat,
+});
+export const ImageEntry = IDL.Record({
+  'id' : IDL.Nat,
+  'data' : IDL.Vec(IDL.Nat8),
+  'mimeType' : IDL.Text,
+});
+export const OrderStatus = IDL.Variant({
+  'shipped' : IDL.Null,
+  'cancelled' : IDL.Null,
+  'pending' : IDL.Null,
+  'delivered' : IDL.Null,
+  'confirmed' : IDL.Null,
+});
+export const Order = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : OrderStatus,
+  'total' : IDL.Nat,
+  'timestamp' : IDL.Int,
+  'shippingAddress' : ShippingAddress,
+  'items' : IDL.Vec(OrderItem),
+});
 
 export const idlService = IDL.Service({
+  'adminCreateProduct' : IDL.Func(
+      [IDL.Text, CreateProductRequest],
+      [Product],
+      [],
+    ),
+  'adminDeleteProduct' : IDL.Func([IDL.Text, IDL.Nat], [AdminResult], []),
+  'adminGetProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
+  'adminLogin' : IDL.Func([AdminLoginRequest], [AdminLoginResult], []),
+  'adminLogout' : IDL.Func([IDL.Text], [], []),
+  'adminUpdateProduct' : IDL.Func(
+      [IDL.Text, UpdateProductRequest],
+      [AdminResult],
+      [],
+    ),
+  'adminUploadImage' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],
+      [UploadImageResult],
+      [],
+    ),
   'createOrder' : IDL.Func([CreateOrderRequest], [OrderConfirmation], []),
+  'getImage' : IDL.Func([IDL.Nat], [IDL.Opt(ImageEntry)], ['query']),
   'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(Order)], ['query']),
   'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
   'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
@@ -81,49 +155,32 @@ export const idlService = IDL.Service({
       [IDL.Vec(Product)],
       ['query'],
     ),
+  'hasAdminPassword' : IDL.Func([], [IDL.Bool], ['query']),
   'searchProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
+  'setAdminPassword' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
 });
 
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
-  const ShippingAddress = IDL.Record({
-    'country' : IDL.Text,
-    'city' : IDL.Text,
-    'postalCode' : IDL.Text,
-    'fullName' : IDL.Text,
-    'state' : IDL.Text,
-    'addressLine1' : IDL.Text,
-    'addressLine2' : IDL.Text,
-  });
-  const OrderItem = IDL.Record({
-    'productId' : IDL.Nat,
-    'quantity' : IDL.Nat,
-    'priceAtPurchase' : IDL.Nat,
-  });
-  const CreateOrderRequest = IDL.Record({
-    'total' : IDL.Nat,
-    'shippingAddress' : ShippingAddress,
-    'items' : IDL.Vec(OrderItem),
-  });
-  const OrderConfirmation = IDL.Record({
-    'estimatedDelivery' : IDL.Text,
-    'orderId' : IDL.Nat,
-  });
-  const OrderStatus = IDL.Variant({
-    'shipped' : IDL.Null,
-    'cancelled' : IDL.Null,
-    'pending' : IDL.Null,
-    'delivered' : IDL.Null,
-    'confirmed' : IDL.Null,
-  });
-  const Order = IDL.Record({
-    'id' : IDL.Nat,
-    'status' : OrderStatus,
-    'total' : IDL.Nat,
-    'timestamp' : IDL.Int,
-    'shippingAddress' : ShippingAddress,
-    'items' : IDL.Vec(OrderItem),
+  const CreateProductRequest = IDL.Record({
+    'inStock' : IDL.Bool,
+    'name' : IDL.Text,
+    'description' : IDL.Text,
+    'sizes' : IDL.Vec(IDL.Text),
+    'imageUrl' : IDL.Text,
+    'gender' : IDL.Variant({
+      'female' : IDL.Null,
+      'male' : IDL.Null,
+      'unisex' : IDL.Null,
+    }),
+    'category' : IDL.Variant({
+      'clothes' : IDL.Null,
+      'shoes' : IDL.Null,
+      'underwear' : IDL.Null,
+    }),
+    'colors' : IDL.Vec(IDL.Text),
+    'price' : IDL.Nat,
   });
   const Gender = IDL.Variant({
     'female' : IDL.Null,
@@ -147,9 +204,102 @@ export const idlFactory = ({ IDL }) => {
     'colors' : IDL.Vec(IDL.Text),
     'price' : IDL.Nat,
   });
+  const AdminResult = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
+  const AdminLoginRequest = IDL.Record({ 'password' : IDL.Text });
+  const AdminLoginResult = IDL.Variant({
+    'ok' : IDL.Record({ 'token' : IDL.Text }),
+    'err' : IDL.Text,
+  });
+  const UpdateProductRequest = IDL.Record({
+    'id' : IDL.Nat,
+    'inStock' : IDL.Bool,
+    'name' : IDL.Text,
+    'description' : IDL.Text,
+    'sizes' : IDL.Vec(IDL.Text),
+    'imageUrl' : IDL.Text,
+    'gender' : IDL.Variant({
+      'female' : IDL.Null,
+      'male' : IDL.Null,
+      'unisex' : IDL.Null,
+    }),
+    'category' : IDL.Variant({
+      'clothes' : IDL.Null,
+      'shoes' : IDL.Null,
+      'underwear' : IDL.Null,
+    }),
+    'colors' : IDL.Vec(IDL.Text),
+    'price' : IDL.Nat,
+  });
+  const UploadImageResult = IDL.Variant({
+    'ok' : IDL.Record({ 'url' : IDL.Text }),
+    'err' : IDL.Text,
+  });
+  const ShippingAddress = IDL.Record({
+    'country' : IDL.Text,
+    'city' : IDL.Text,
+    'postalCode' : IDL.Text,
+    'fullName' : IDL.Text,
+    'state' : IDL.Text,
+    'addressLine1' : IDL.Text,
+    'addressLine2' : IDL.Text,
+  });
+  const OrderItem = IDL.Record({
+    'productId' : IDL.Nat,
+    'quantity' : IDL.Nat,
+    'priceAtPurchase' : IDL.Nat,
+  });
+  const CreateOrderRequest = IDL.Record({
+    'total' : IDL.Nat,
+    'shippingAddress' : ShippingAddress,
+    'items' : IDL.Vec(OrderItem),
+  });
+  const OrderConfirmation = IDL.Record({
+    'estimatedDelivery' : IDL.Text,
+    'orderId' : IDL.Nat,
+  });
+  const ImageEntry = IDL.Record({
+    'id' : IDL.Nat,
+    'data' : IDL.Vec(IDL.Nat8),
+    'mimeType' : IDL.Text,
+  });
+  const OrderStatus = IDL.Variant({
+    'shipped' : IDL.Null,
+    'cancelled' : IDL.Null,
+    'pending' : IDL.Null,
+    'delivered' : IDL.Null,
+    'confirmed' : IDL.Null,
+  });
+  const Order = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : OrderStatus,
+    'total' : IDL.Nat,
+    'timestamp' : IDL.Int,
+    'shippingAddress' : ShippingAddress,
+    'items' : IDL.Vec(OrderItem),
+  });
   
   return IDL.Service({
+    'adminCreateProduct' : IDL.Func(
+        [IDL.Text, CreateProductRequest],
+        [Product],
+        [],
+      ),
+    'adminDeleteProduct' : IDL.Func([IDL.Text, IDL.Nat], [AdminResult], []),
+    'adminGetProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
+    'adminLogin' : IDL.Func([AdminLoginRequest], [AdminLoginResult], []),
+    'adminLogout' : IDL.Func([IDL.Text], [], []),
+    'adminUpdateProduct' : IDL.Func(
+        [IDL.Text, UpdateProductRequest],
+        [AdminResult],
+        [],
+      ),
+    'adminUploadImage' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],
+        [UploadImageResult],
+        [],
+      ),
     'createOrder' : IDL.Func([CreateOrderRequest], [OrderConfirmation], []),
+    'getImage' : IDL.Func([IDL.Nat], [IDL.Opt(ImageEntry)], ['query']),
     'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(Order)], ['query']),
     'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
     'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
@@ -164,7 +314,9 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(Product)],
         ['query'],
       ),
+    'hasAdminPassword' : IDL.Func([], [IDL.Bool], ['query']),
     'searchProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
+    'setAdminPassword' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
   });
 };
 

@@ -1,3 +1,29 @@
+type UploadImageResult = 
+ variant {
+   err: text;
+   ok: record {url: text;};
+ };
+type UpdateProductRequest = 
+ record {
+   category: variant {
+               clothes;
+               shoes;
+               underwear;
+             };
+   colors: vec text;
+   description: text;
+   gender: variant {
+             female;
+             male;
+             unisex;
+           };
+   id: nat;
+   imageUrl: text;
+   inStock: bool;
+   name: text;
+   price: nat;
+   sizes: vec text;
+ };
 type ShippingAddress = 
  record {
    addressLine1: text;
@@ -49,11 +75,37 @@ type Order =
    timestamp: int;
    total: nat;
  };
+type ImageEntry = 
+ record {
+   data: blob;
+   id: nat;
+   mimeType: text;
+ };
 type Gender = 
  variant {
    female;
    male;
    unisex;
+ };
+type CreateProductRequest = 
+ record {
+   category: variant {
+               clothes;
+               shoes;
+               underwear;
+             };
+   colors: vec text;
+   description: text;
+   gender: variant {
+             female;
+             male;
+             unisex;
+           };
+   imageUrl: text;
+   inStock: bool;
+   name: text;
+   price: nat;
+   sizes: vec text;
  };
 type CreateOrderRequest = 
  record {
@@ -67,8 +119,29 @@ type Category =
    shoes;
    underwear;
  };
+type AdminResult = 
+ variant {
+   err: text;
+   ok;
+ };
+type AdminLoginResult = 
+ variant {
+   err: text;
+   ok: record {token: text;};
+ };
+type AdminLoginRequest = record {password: text;};
 service : {
+  adminCreateProduct: (token: text, req: CreateProductRequest) -> (Product);
+  adminDeleteProduct: (token: text, id: nat) -> (AdminResult);
+  adminGetProducts: (token: text) -> (vec Product) query;
+  adminLogin: (req: AdminLoginRequest) -> (AdminLoginResult);
+  adminLogout: (token: text) -> ();
+  adminUpdateProduct: (token: text, req: UpdateProductRequest) ->
+   (AdminResult);
+  adminUploadImage: (token: text, mimeType: text, data: blob) ->
+   (UploadImageResult);
   createOrder: (req: CreateOrderRequest) -> (OrderConfirmation);
+  getImage: (id: nat) -> (opt ImageEntry) query;
   getOrder: (id: nat) -> (opt Order) query;
   getProduct: (id: nat) -> (opt Product) query;
   getProducts: () -> (vec Product) query;
@@ -76,5 +149,7 @@ service : {
   getProductsByGender: (gender: Gender) -> (vec Product) query;
   getProductsByGenderAndCategory: (gender: Gender, category: Category) ->
    (vec Product) query;
+  hasAdminPassword: () -> (bool) query;
   searchProducts: (term: text) -> (vec Product) query;
+  setAdminPassword: (token: text, newPassword: text) -> (AdminResult);
 }

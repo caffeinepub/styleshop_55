@@ -112,7 +112,72 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "GeneralSans";
+  src: url("/assets/fonts/GeneralSans.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GeistMono";
+  src: url("/assets/fonts/GeistMono.woff2") format("woff2");
+  font-display: swap;
+}
+
 @layer utilities {
+  /* Logo Utilities */
+  .header-logo {
+    @apply w-20 h-20 shrink-0 mr-2 md:mr-6 hover:opacity-80 transition-opacity duration-200;
+  }
+
+  .logo-badge {
+    @apply rounded-full border-2 border-accent flex items-center justify-center;
+  }
+
+  .logo-text {
+    @apply font-display text-sm font-bold tracking-tight text-accent text-center;
+  }
+
+  /* Admin Panel Utilities */
+  .admin-bg-primary {
+    @apply bg-slate-900;
+  }
+
+  .admin-bg-secondary {
+    @apply bg-slate-800;
+  }
+
+  .admin-text-primary {
+    @apply text-slate-100;
+  }
+
+  .admin-border-primary {
+    @apply border-slate-700;
+  }
+
+  .admin-accent {
+    @apply bg-indigo-600 hover:bg-indigo-700 text-white;
+  }
+
+  .admin-table-row:hover {
+    @apply bg-slate-50;
+  }
+
+  .admin-card {
+    @apply bg-white rounded-lg shadow-subtle border border-slate-200;
+  }
+
+  .admin-header {
+    @apply fixed top-0 right-0 left-0 h-16 bg-white border-b border-slate-200 shadow-subtle z-40;
+  }
+
+  .admin-sidebar {
+    @apply fixed left-0 top-0 w-64 h-screen admin-bg-primary border-r admin-border-primary z-50;
+  }
+
+  .admin-main {
+    @apply ml-64 pt-16 min-h-screen bg-slate-50;
+  }
   .transition-smooth {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }

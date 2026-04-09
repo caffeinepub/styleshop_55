@@ -1,0 +1,148 @@
+import { useActor } from "@caffeineai/core-infrastructure";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createActor } from "../backend";
+import type {
+  CreateProductRequest,
+  Product,
+  UpdateProductRequest,
+} from "../backend";
+import { useAdminStore } from "../store/adminStore";
+
+function useBackendActor() {
+  return useActor(createActor);
+}
+
+export function useHasAdminPassword() {
+  const { actor, isFetching } = useBackendActor();
+  return useQuery<boolean>({
+    queryKey: ["hasAdminPassword"],
+    queryFn: async () => {
+      if (!actor) return false;
+      return actor.hasAdminPassword();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useAdminLogin() {
+  const { actor, isFetching } = useBackendActor();
+  const setToken = useAdminStore((s) => s.setToken);
+
+  return useMutation<string, Error, string>({
+    mutationFn: async (password: string) => {
+      if (!actor || isFetching) throw new Error("Actor not ready");
+      const result = await actor.adminLogin({ password });
+      if (result.__kind__ === "err") throw new Error(result.err);
+      return result.ok.token;
+    },
+    onSuccess: (token) => setToken(token),
+  });
+}
+
+export function useSetAdminPassword() {
+  const { actor, isFetching } = useBackendActor();
+  const setToken = useAdminStore((s) => s.setToken);
+
+  return useMutation<void, Error, { token: string; newPassword: string }>({
+    mutationFn: async ({ token, newPassword }) => {
+      if (!actor || isFetching) throw new Error("Actor not ready");
+      const result = await actor.setAdminPassword(token, newPassword);
+      if (result.__kind__ === "err") throw new Error(result.err);
+    },
+    onSuccess: (_, { token }) => setToken(token),
+  });
+}
+
+export function useAdminLogout() {
+  const { actor } = useBackendActor();
+  const clearToken = useAdminStore((s) => s.clearToken);
+  const token = useAdminStore((s) => s.token);
+
+  return useMutation<void, Error, void>({
+    mutationFn: async () => {
+      if (actor && token) {
+        try {
+          await actor.adminLogout(token);
+        } catch {
+          // Ignore logout errors — clear local token regardless
+        }
+      }
+    },
+    onSettled: () => clearToken(),
+  });
+}
+
+export function useAdminProducts() {
+  const { actor, isFetching } = useBackendActor();
+  const token = useAdminStore((s) => s.token);
+
+  return useQuery<Product[]>({
+    queryKey: ["adminProducts"],
+    queryFn: async () => {
+      if (!actor || !token) return [];
+      return actor.adminGetProducts(token);
+    },
+    enabled: !!actor && !isFetching && !!token,
+  });
+}
+
+export function useAdminCreateProduct() {
+  const { actor, isFetching } = useBackendActor();
+  const token = useAdminStore((s) => s.token);
+  const queryClient = useQueryClient();
+
+  return useMutation<Product, Error, CreateProductRequest>({
+    mutationFn: async (req) => {
+      if (!actor || isFetching || !token) throw new Error("Actor not ready");
+      return actor.adminCreateProduct(token, req);
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["adminProducts"] }),
+  });
+}
+
+export function useAdminUpdateProduct() {
+  const { actor, isFetching } = useBackendActor();
+  const token = useAdminStore((s) => s.token);
+  const queryClient = useQueryClient();
+
+  return useMutation<void, Error, UpdateProductRequest>({
+    mutationFn: async (req) => {
+      if (!actor || isFetching || !token) throw new Error("Actor not ready");
+      const result = await actor.adminUpdateProduct(token, req);
+      if (result.__kind__ === "err") throw new Error(result.err);
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["adminProducts"] }),
+  });
+}
+
+export function useAdminDeleteProduct() {
+  const { actor, isFetching } = useBackendActor();
+  const token = useAdminStore((s) => s.token);
+  const queryClient = useQueryClient();
+
+  return useMutation<void, Error, bigint>({
+    mutationFn: async (id) => {
+      if (!actor || isFetching || !token) throw new Error("Actor not ready");
+      const result = await actor.adminDeleteProduct(token, id);
+      if (result.__kind__ === "err") throw new Error(result.err);
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["adminProducts"] }),
+  });
+}
+
+export function useAdminUploadImage() {
+  const { actor, isFetching } = useBackendActor();
+  const token = useAdminStore((s) => s.token);
+
+  return useMutation<string, Error, { mimeType: string; data: Uint8Array }>({
+    mutationFn: async ({ mimeType, data }) => {
+      if (!actor || isFetching || !token) throw new Error("Actor not ready");
+      const result = await actor.adminUploadImage(token, mimeType, data);
+      if (result.__kind__ === "err") throw new Error(result.err);
+      return result.ok.url;
+    },
+  });
+}

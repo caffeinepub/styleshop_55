@@ -1,14 +1,16 @@
 import {
+  Outlet,
   RouterProvider,
   createRootRoute,
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
 import { Suspense, lazy } from "react";
+import { AdminLayout } from "./components/AdminLayout";
 import { Layout } from "./components/Layout";
 import { FilterProvider, useFilters } from "./store/filterContext";
 
-// Lazy page imports
+// Storefront pages (lazy)
 const ProductGrid = lazy(() =>
   import("./pages/ProductGrid").then((m) => ({ default: m.ProductGrid })),
 );
@@ -27,6 +29,19 @@ const OrderConfirmation = lazy(() =>
   })),
 );
 
+// Admin pages (lazy)
+const AdminLogin = lazy(() =>
+  import("./pages/Admin/AdminLogin").then((m) => ({ default: m.AdminLogin })),
+);
+const AdminDashboard = lazy(() =>
+  import("./pages/Admin/AdminDashboard").then((m) => ({
+    default: m.AdminDashboard,
+  })),
+);
+const ProductForm = lazy(() =>
+  import("./pages/Admin/ProductForm").then((m) => ({ default: m.ProductForm })),
+);
+
 function PageLoader() {
   return (
     <div className="flex items-center justify-center min-h-[60vh]">
@@ -35,9 +50,16 @@ function PageLoader() {
   );
 }
 
+function AdminPageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-slate-950">
+      <div className="w-8 h-8 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+    </div>
+  );
+}
+
 function RootLayout() {
   const { filters, setGender, setCategory, setSearchTerm } = useFilters();
-
   return (
     <Layout
       filters={filters}
@@ -48,12 +70,11 @@ function RootLayout() {
   );
 }
 
-const rootRoute = createRootRoute({
-  component: RootLayout,
-});
+// ---- Storefront router ----
+const storefrontRootRoute = createRootRoute({ component: RootLayout });
 
 const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storefrontRootRoute,
   path: "/",
   component: () => (
     <Suspense fallback={<PageLoader />}>
@@ -63,7 +84,7 @@ const indexRoute = createRoute({
 });
 
 const productDetailRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storefrontRootRoute,
   path: "/product/$id",
   component: () => (
     <Suspense fallback={<PageLoader />}>
@@ -73,7 +94,7 @@ const productDetailRoute = createRoute({
 });
 
 const cartRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storefrontRootRoute,
   path: "/cart",
   component: () => (
     <Suspense fallback={<PageLoader />}>
@@ -83,7 +104,7 @@ const cartRoute = createRoute({
 });
 
 const checkoutRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storefrontRootRoute,
   path: "/checkout",
   component: () => (
     <Suspense fallback={<PageLoader />}>
@@ -93,7 +114,7 @@ const checkoutRoute = createRoute({
 });
 
 const orderConfirmationRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => storefrontRootRoute,
   path: "/order-confirmation/$orderId",
   component: () => (
     <Suspense fallback={<PageLoader />}>
@@ -102,26 +123,86 @@ const orderConfirmationRoute = createRoute({
   ),
 });
 
-const routeTree = rootRoute.addChildren([
-  indexRoute,
-  productDetailRoute,
-  cartRoute,
-  checkoutRoute,
-  orderConfirmationRoute,
-]);
+const storefrontRouter = createRouter({
+  routeTree: storefrontRootRoute.addChildren([
+    indexRoute,
+    productDetailRoute,
+    cartRoute,
+    checkoutRoute,
+    orderConfirmationRoute,
+  ]),
+});
 
-const router = createRouter({ routeTree });
+// ---- Admin router ----
+const adminRootRoute = createRootRoute({ component: () => <AdminLayout /> });
+
+const adminLoginRoute = createRoute({
+  getParentRoute: () => adminRootRoute,
+  path: "/admin",
+  component: () => (
+    <Suspense fallback={<AdminPageLoader />}>
+      <AdminLogin />
+    </Suspense>
+  ),
+});
+
+const adminDashboardRoute = createRoute({
+  getParentRoute: () => adminRootRoute,
+  path: "/admin/dashboard",
+  component: () => (
+    <Suspense fallback={<AdminPageLoader />}>
+      <AdminDashboard />
+    </Suspense>
+  ),
+});
+
+const adminProductNewRoute = createRoute({
+  getParentRoute: () => adminRootRoute,
+  path: "/admin/products/new",
+  component: () => (
+    <Suspense fallback={<AdminPageLoader />}>
+      <ProductForm />
+    </Suspense>
+  ),
+});
+
+const adminProductEditRoute = createRoute({
+  getParentRoute: () => adminRootRoute,
+  path: "/admin/products/edit/$id",
+  component: () => (
+    <Suspense fallback={<AdminPageLoader />}>
+      <ProductForm />
+    </Suspense>
+  ),
+});
+
+const adminRouter = createRouter({
+  routeTree: adminRootRoute.addChildren([
+    adminLoginRoute,
+    adminDashboardRoute,
+    adminProductNewRoute,
+    adminProductEditRoute,
+  ]),
+});
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router;
+    router: typeof storefrontRouter;
   }
 }
 
+function isAdminPath() {
+  if (typeof window === "undefined") return false;
+  return window.location.pathname.startsWith("/admin");
+}
+
 export default function App() {
+  if (isAdminPath()) {
+    return <RouterProvider router={adminRouter} />;
+  }
   return (
     <FilterProvider>
-      <RouterProvider router={router} />
+      <RouterProvider router={storefrontRouter} />
     </FilterProvider>
   );
 }
