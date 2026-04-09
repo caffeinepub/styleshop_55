@@ -75,10 +75,6 @@ export const UpdateProductRequest = IDL.Record({
   'colors' : IDL.Vec(IDL.Text),
   'price' : IDL.Nat,
 });
-export const UploadImageResult = IDL.Variant({
-  'ok' : IDL.Record({ 'url' : IDL.Text }),
-  'err' : IDL.Text,
-});
 export const ShippingAddress = IDL.Record({
   'country' : IDL.Text,
   'city' : IDL.Text,
@@ -102,11 +98,6 @@ export const OrderConfirmation = IDL.Record({
   'estimatedDelivery' : IDL.Text,
   'orderId' : IDL.Nat,
 });
-export const ImageEntry = IDL.Record({
-  'id' : IDL.Nat,
-  'data' : IDL.Vec(IDL.Nat8),
-  'mimeType' : IDL.Text,
-});
 export const OrderStatus = IDL.Variant({
   'shipped' : IDL.Null,
   'cancelled' : IDL.Null,
@@ -129,6 +120,7 @@ export const idlService = IDL.Service({
       [Product],
       [],
     ),
+  'adminDeleteAllProducts' : IDL.Func([IDL.Text], [AdminResult], []),
   'adminDeleteProduct' : IDL.Func([IDL.Text, IDL.Nat], [AdminResult], []),
   'adminGetProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
   'adminLogin' : IDL.Func([AdminLoginRequest], [AdminLoginResult], []),
@@ -138,13 +130,8 @@ export const idlService = IDL.Service({
       [AdminResult],
       [],
     ),
-  'adminUploadImage' : IDL.Func(
-      [IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],
-      [UploadImageResult],
-      [],
-    ),
+  'adminUploadImage' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
   'createOrder' : IDL.Func([CreateOrderRequest], [OrderConfirmation], []),
-  'getImage' : IDL.Func([IDL.Nat], [IDL.Opt(ImageEntry)], ['query']),
   'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(Order)], ['query']),
   'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
   'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
@@ -230,10 +217,6 @@ export const idlFactory = ({ IDL }) => {
     'colors' : IDL.Vec(IDL.Text),
     'price' : IDL.Nat,
   });
-  const UploadImageResult = IDL.Variant({
-    'ok' : IDL.Record({ 'url' : IDL.Text }),
-    'err' : IDL.Text,
-  });
   const ShippingAddress = IDL.Record({
     'country' : IDL.Text,
     'city' : IDL.Text,
@@ -257,11 +240,6 @@ export const idlFactory = ({ IDL }) => {
     'estimatedDelivery' : IDL.Text,
     'orderId' : IDL.Nat,
   });
-  const ImageEntry = IDL.Record({
-    'id' : IDL.Nat,
-    'data' : IDL.Vec(IDL.Nat8),
-    'mimeType' : IDL.Text,
-  });
   const OrderStatus = IDL.Variant({
     'shipped' : IDL.Null,
     'cancelled' : IDL.Null,
@@ -284,6 +262,7 @@ export const idlFactory = ({ IDL }) => {
         [Product],
         [],
       ),
+    'adminDeleteAllProducts' : IDL.Func([IDL.Text], [AdminResult], []),
     'adminDeleteProduct' : IDL.Func([IDL.Text, IDL.Nat], [AdminResult], []),
     'adminGetProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
     'adminLogin' : IDL.Func([AdminLoginRequest], [AdminLoginResult], []),
@@ -293,13 +272,8 @@ export const idlFactory = ({ IDL }) => {
         [AdminResult],
         [],
       ),
-    'adminUploadImage' : IDL.Func(
-        [IDL.Text, IDL.Text, IDL.Vec(IDL.Nat8)],
-        [UploadImageResult],
-        [],
-      ),
+    'adminUploadImage' : IDL.Func([IDL.Text, IDL.Text], [AdminResult], []),
     'createOrder' : IDL.Func([CreateOrderRequest], [OrderConfirmation], []),
-    'getImage' : IDL.Func([IDL.Nat], [IDL.Opt(ImageEntry)], ['query']),
     'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(Order)], ['query']),
     'getProduct' : IDL.Func([IDL.Nat], [IDL.Opt(Product)], ['query']),
     'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),

@@ -2,11 +2,7 @@ import Types "../types/products-orders";
 import AdminTypes "../types/admin";
 import List "mo:core/List";
 import Time "mo:core/Time";
-import Nat "mo:core/Nat";
-import Int "mo:core/Int";
 import Text "mo:core/Text";
-import Char "mo:core/Char";
-import Nat32 "mo:core/Nat32";
 
 module {
 
@@ -65,7 +61,6 @@ module {
 
   /// Invalidate a session token (logout).
   public func logout(sessionTokens : List.List<Text>, token : Text) {
-    // Rebuild the list without the matching token
     let remaining = sessionTokens.filter(func(t : Text) : Bool { t != token });
     sessionTokens.clear();
     sessionTokens.append(remaining);
@@ -155,27 +150,11 @@ module {
     #ok;
   };
 
-  // ── Image storage ─────────────────────────────────────────────────────────────
-
-  /// Store an image blob and return a reference URL path.
-  public func uploadImage(
-    images : List.List<AdminTypes.ImageEntry>,
-    nextImageId : { var value : Nat },
-    mimeType : Text,
-    data : Blob,
-  ) : AdminTypes.UploadImageResult {
-    let id = nextImageId.value;
-    nextImageId.value += 1;
-    let entry : AdminTypes.ImageEntry = { id; mimeType; data };
-    images.add(entry);
-    #ok({ url = "/api/image/" # id.toText() });
-  };
-
-  /// Retrieve a stored image by id.
-  public func getImage(
-    images : List.List<AdminTypes.ImageEntry>,
-    id : Nat,
-  ) : ?AdminTypes.ImageEntry {
-    images.find(func(img : AdminTypes.ImageEntry) : Bool { img.id == id });
+  /// Remove ALL products from the store.
+  public func deleteAllProducts(
+    products : List.List<Types.Product>,
+  ) : AdminTypes.AdminResult {
+    products.clear();
+    #ok;
   };
 };

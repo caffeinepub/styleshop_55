@@ -133,16 +133,25 @@ export function useAdminDeleteProduct() {
   });
 }
 
-export function useAdminUploadImage() {
+export function useAdminDeleteAllProducts() {
   const { actor, isFetching } = useBackendActor();
   const token = useAdminStore((s) => s.token);
+  const queryClient = useQueryClient();
 
-  return useMutation<string, Error, { mimeType: string; data: Uint8Array }>({
-    mutationFn: async ({ mimeType, data }) => {
+  return useMutation<void, Error, void>({
+    mutationFn: async () => {
       if (!actor || isFetching || !token) throw new Error("Actor not ready");
-      const result = await actor.adminUploadImage(token, mimeType, data);
-      if (result.__kind__ === "err") throw new Error(result.err);
-      return result.ok.url;
+      try {
+        const result = await actor.adminDeleteAllProducts(token);
+        if (result.__kind__ === "err") throw new Error(result.err);
+      } catch (e) {
+        const message =
+          e instanceof Error ? e.message : "Failed to delete all products";
+        console.error("[adminDeleteAllProducts] error:", e);
+        throw new Error(message);
+      }
     },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["adminProducts"] }),
   });
 }

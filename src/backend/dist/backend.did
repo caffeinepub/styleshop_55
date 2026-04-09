@@ -1,8 +1,3 @@
-type UploadImageResult = 
- variant {
-   err: text;
-   ok: record {url: text;};
- };
 type UpdateProductRequest = 
  record {
    category: variant {
@@ -75,12 +70,6 @@ type Order =
    timestamp: int;
    total: nat;
  };
-type ImageEntry = 
- record {
-   data: blob;
-   id: nat;
-   mimeType: text;
- };
 type Gender = 
  variant {
    female;
@@ -132,16 +121,15 @@ type AdminLoginResult =
 type AdminLoginRequest = record {password: text;};
 service : {
   adminCreateProduct: (token: text, req: CreateProductRequest) -> (Product);
+  adminDeleteAllProducts: (token: text) -> (AdminResult);
   adminDeleteProduct: (token: text, id: nat) -> (AdminResult);
   adminGetProducts: (token: text) -> (vec Product) query;
   adminLogin: (req: AdminLoginRequest) -> (AdminLoginResult);
   adminLogout: (token: text) -> ();
   adminUpdateProduct: (token: text, req: UpdateProductRequest) ->
    (AdminResult);
-  adminUploadImage: (token: text, mimeType: text, data: blob) ->
-   (UploadImageResult);
+  adminUploadImage: (token: text, imageUrl: text) -> (AdminResult);
   createOrder: (req: CreateOrderRequest) -> (OrderConfirmation);
-  getImage: (id: nat) -> (opt ImageEntry) query;
   getOrder: (id: nat) -> (opt Order) query;
   getProduct: (id: nat) -> (opt Product) query;
   getProducts: () -> (vec Product) query;

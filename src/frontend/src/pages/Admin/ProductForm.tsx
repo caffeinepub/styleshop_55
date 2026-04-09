@@ -12,8 +12,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useParams } from "@tanstack/react-router";
-import { ArrowLeft, ImageIcon, Upload, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ImageIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   Variant_clothes_shoes_underwear,
@@ -23,7 +23,6 @@ import {
   useAdminCreateProduct,
   useAdminProducts,
   useAdminUpdateProduct,
-  useAdminUploadImage,
 } from "../../hooks/useAdminQueries";
 import { useAdminStore } from "../../store/adminStore";
 
@@ -65,15 +64,11 @@ export function ProductForm() {
   const { data: products } = useAdminProducts();
   const createProduct = useAdminCreateProduct();
   const updateProduct = useAdminUpdateProduct();
-  const uploadImage = useAdminUploadImage();
 
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
-  const [imagePreview, setImagePreview] = useState<string>("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<
     Partial<Record<keyof FormState, string>>
   >({});
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Pre-fill form on edit
   useEffect(() => {
@@ -91,7 +86,6 @@ export function ProductForm() {
           inStock: product.inStock,
           imageUrl: product.imageUrl,
         });
-        if (product.imageUrl) setImagePreview(product.imageUrl);
       }
     }
   }, [isEdit, products, productId]);
@@ -106,13 +100,6 @@ export function ProductForm() {
     form.category === Variant_clothes_shoes_underwear.shoes
       ? SHOE_SIZES
       : [...CLOTHING_SIZES];
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
-  };
 
   const toggleSize = (size: string) => {
     setForm((prev) => ({
@@ -136,8 +123,8 @@ export function ProductForm() {
     if (!form.gender) newErrors.gender = "Gender is required";
     if (form.sizes.length === 0)
       newErrors.sizes = "At least one size is required";
-    if (!form.imageUrl && !imageFile)
-      newErrors.imageUrl = "Product image is required";
+    if (!form.imageUrl.trim())
+      newErrors.imageUrl = "Product image URL is required";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -145,24 +132,6 @@ export function ProductForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-
-    let finalImageUrl = form.imageUrl;
-
-    if (imageFile) {
-      const arrayBuffer = await imageFile.arrayBuffer();
-      const data = new Uint8Array(arrayBuffer);
-      try {
-        finalImageUrl = await new Promise<string>((resolve, reject) => {
-          uploadImage.mutate(
-            { mimeType: imageFile.type, data },
-            { onSuccess: resolve, onError: reject },
-          );
-        });
-      } catch {
-        toast.error("Failed to upload image. Please try again.");
-        return;
-      }
-    }
 
     const colors = form.colors
       .split(",")
@@ -180,7 +149,7 @@ export function ProductForm() {
           gender: form.gender as Variant_female_male_unisex,
           sizes: form.sizes,
           colors,
-          imageUrl: finalImageUrl,
+          imageUrl: form.imageUrl.trim(),
           inStock: form.inStock,
         },
         {
@@ -202,7 +171,7 @@ export function ProductForm() {
           gender: form.gender as Variant_female_male_unisex,
           sizes: form.sizes,
           colors,
-          imageUrl: finalImageUrl,
+          imageUrl: form.imageUrl.trim(),
           inStock: form.inStock,
         },
         {
@@ -217,8 +186,7 @@ export function ProductForm() {
     }
   };
 
-  const isPending =
-    createProduct.isPending || updateProduct.isPending || uploadImage.isPending;
+  const isPending = createProduct.isPending || updateProduct.isPending;
 
   return (
     <div className="p-6 lg:p-8 min-h-screen bg-slate-50">
@@ -252,72 +220,57 @@ export function ProductForm() {
           className="space-y-6"
           data-ocid="product-form"
         >
-          {/* Image Upload */}
+          {/* Product Image URL */}
           <div className="admin-card p-6">
             <h2 className="font-display font-semibold text-slate-700 mb-4">
               Product Image
             </h2>
-            <div className="flex items-start gap-5">
-              <button
-                type="button"
-                className="w-28 h-32 rounded-lg border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:border-indigo-300 transition-smooth"
-                onClick={() => fileInputRef.current?.click()}
-                aria-label="Select product image"
-              >
-                {imagePreview ? (
-                  <img
-                    src={imagePreview}
-                    alt="Preview"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center gap-1 text-slate-400">
-                    <ImageIcon size={24} />
-                    <span className="text-xs">No image</span>
-                  </div>
-                )}
-              </button>
-              <div className="flex-1 space-y-3">
-                <input
-                  ref={fileInputRef}
-                  id="product-image-file"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="hidden"
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="product-image-url">Image URL</Label>
+                <Input
+                  id="product-image-url"
+                  type="url"
+                  value={form.imageUrl}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, imageUrl: e.target.value }))
+                  }
+                  placeholder="Paste image URL (e.g. from Google Photos or any photo link)"
                   data-ocid="product-image-input"
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-2 border-slate-300"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload size={14} />
-                  {imagePreview ? "Change Image" : "Upload Image"}
-                </Button>
-                {imagePreview && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="gap-2 text-red-500 hover:text-red-600 ml-2"
-                    onClick={() => {
-                      setImagePreview("");
-                      setImageFile(null);
-                      setForm((f) => ({ ...f, imageUrl: "" }));
-                    }}
-                  >
-                    <X size={14} />
-                    Remove
-                  </Button>
-                )}
-                <p className="text-xs text-slate-400">
-                  JPG, PNG or WebP. Recommended: 600×800px
-                </p>
                 {errors.imageUrl && (
                   <p className="text-xs text-red-500">{errors.imageUrl}</p>
+                )}
+                <p className="text-xs text-slate-400">
+                  Copy and paste a direct link to your product photo. You can
+                  use Google Photos, Dropbox, or any direct image link.
+                </p>
+              </div>
+
+              {/* Preview */}
+              <div className="flex items-center gap-4 mt-3">
+                <div className="w-24 h-28 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                  {form.imageUrl ? (
+                    <img
+                      src={form.imageUrl}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = "none";
+                      }}
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center gap-1 text-slate-300">
+                      <ImageIcon size={24} />
+                      <span className="text-xs">Preview</span>
+                    </div>
+                  )}
+                </div>
+                {form.imageUrl && (
+                  <p className="text-xs text-slate-500">
+                    Preview shown above. If the image doesn't appear, check that
+                    the URL is a direct link to an image file.
+                  </p>
                 )}
               </div>
             </div>
@@ -535,7 +488,7 @@ export function ProductForm() {
               {isPending ? (
                 <span className="flex items-center gap-2">
                   <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-                  {uploadImage.isPending ? "Uploading..." : "Saving..."}
+                  Saving...
                 </span>
               ) : isEdit ? (
                 "Save Changes"

@@ -17,6 +17,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { Product } from "../../backend";
 import {
+  useAdminDeleteAllProducts,
   useAdminDeleteProduct,
   useAdminProducts,
 } from "../../hooks/useAdminQueries";
@@ -176,9 +177,11 @@ export function AdminDashboard() {
   const { isAuthenticated } = useAdminStore();
   const [search, setSearch] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [showDeleteAll, setShowDeleteAll] = useState(false);
 
   const { data: products, isLoading } = useAdminProducts();
   const deleteProduct = useAdminDeleteProduct();
+  const deleteAllProducts = useAdminDeleteAllProducts();
 
   // Auth guard
   if (!isAuthenticated()) {
@@ -204,6 +207,19 @@ export function AdminDashboard() {
     });
   };
 
+  const handleDeleteAll = () => {
+    deleteAllProducts.mutate(undefined, {
+      onSuccess: () => {
+        toast.success("All products deleted");
+        setShowDeleteAll(false);
+      },
+      onError: (err) => {
+        toast.error(err.message || "Failed to delete all products");
+        setShowDeleteAll(false);
+      },
+    });
+  };
+
   return (
     <div className="p-6 lg:p-8 min-h-screen bg-slate-50">
       {/* Header */}
@@ -218,15 +234,28 @@ export function AdminDashboard() {
               : `${products?.length ?? 0} products total`}
           </p>
         </div>
-        <a href="/admin/products/new">
-          <Button
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold gap-2"
-            data-ocid="create-product-btn"
-          >
-            <Plus size={16} />
-            Add Product
-          </Button>
-        </a>
+        <div className="flex items-center gap-3">
+          {(products?.length ?? 0) > 0 && (
+            <Button
+              variant="outline"
+              className="gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 hover:text-red-700"
+              onClick={() => setShowDeleteAll(true)}
+              data-ocid="delete-all-btn"
+            >
+              <Trash2 size={15} />
+              Delete All
+            </Button>
+          )}
+          <a href="/admin/products/new">
+            <Button
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold gap-2"
+              data-ocid="create-product-btn"
+            >
+              <Plus size={16} />
+              Add Product
+            </Button>
+          </a>
+        </div>
       </div>
 
       {/* Search */}
@@ -323,7 +352,7 @@ export function AdminDashboard() {
         </div>
       </div>
 
-      {/* Delete Confirmation */}
+      {/* Delete Single Confirmation */}
       <AlertDialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
@@ -347,6 +376,37 @@ export function AdminDashboard() {
               data-ocid="delete-confirm-btn"
             >
               {deleteProduct.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete All Confirmation */}
+      <AlertDialog
+        open={showDeleteAll}
+        onOpenChange={(open) => !open && setShowDeleteAll(false)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete All Products</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete{" "}
+              <strong>all {products?.length ?? 0} products</strong>? This cannot
+              be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-ocid="delete-all-cancel-btn">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAll}
+              className="bg-red-600 hover:bg-red-700 text-white"
+              data-ocid="delete-all-confirm-btn"
+            >
+              {deleteAllProducts.isPending
+                ? "Deleting..."
+                : "Delete All Products"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

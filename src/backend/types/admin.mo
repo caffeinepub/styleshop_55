@@ -42,17 +42,4 @@ module {
     #ok;
     #err : Text;
   };
-
-  // Result for image upload — returns the stored image URL
-  public type UploadImageResult = {
-    #ok : { url : Text };
-    #err : Text;
-  };
-
-  // Stored image blob entry
-  public type ImageEntry = {
-    id : Nat;
-    mimeType : Text;
-    data : Blob;
-  };
 };

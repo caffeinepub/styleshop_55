@@ -7,6 +7,18 @@ export interface None {
     __kind__: "None";
 }
 export type Option<T> = Some<T> | None;
+export interface Product {
+    id: bigint;
+    inStock: boolean;
+    name: string;
+    description: string;
+    sizes: Array<string>;
+    imageUrl: string;
+    gender: Gender;
+    category: Category;
+    colors: Array<string>;
+    price: bigint;
+}
 export interface UpdateProductRequest {
     id: bigint;
     inStock: boolean;
@@ -18,9 +30,6 @@ export interface UpdateProductRequest {
     category: Variant_clothes_shoes_underwear;
     colors: Array<string>;
     price: bigint;
-}
-export interface AdminLoginRequest {
-    password: string;
 }
 export interface ShippingAddress {
     country: string;
@@ -36,19 +45,6 @@ export interface OrderItem {
     quantity: bigint;
     priceAtPurchase: bigint;
 }
-export interface ImageEntry {
-    id: bigint;
-    data: Uint8Array;
-    mimeType: string;
-}
-export interface Order {
-    id: bigint;
-    status: OrderStatus;
-    total: bigint;
-    timestamp: bigint;
-    shippingAddress: ShippingAddress;
-    items: Array<OrderItem>;
-}
 export type AdminLoginResult = {
     __kind__: "ok";
     ok: {
@@ -58,6 +54,14 @@ export type AdminLoginResult = {
     __kind__: "err";
     err: string;
 };
+export interface Order {
+    id: bigint;
+    status: OrderStatus;
+    total: bigint;
+    timestamp: bigint;
+    shippingAddress: ShippingAddress;
+    items: Array<OrderItem>;
+}
 export interface CreateProductRequest {
     inStock: boolean;
     name: string;
@@ -69,15 +73,6 @@ export interface CreateProductRequest {
     colors: Array<string>;
     price: bigint;
 }
-export type UploadImageResult = {
-    __kind__: "ok";
-    ok: {
-        url: string;
-    };
-} | {
-    __kind__: "err";
-    err: string;
-};
 export interface OrderConfirmation {
     estimatedDelivery: string;
     orderId: bigint;
@@ -94,17 +89,8 @@ export type AdminResult = {
     __kind__: "err";
     err: string;
 };
-export interface Product {
-    id: bigint;
-    inStock: boolean;
-    name: string;
-    description: string;
-    sizes: Array<string>;
-    imageUrl: string;
-    gender: Gender;
-    category: Category;
-    colors: Array<string>;
-    price: bigint;
+export interface AdminLoginRequest {
+    password: string;
 }
 export enum OrderStatus {
     shipped = "shipped",
@@ -125,14 +111,14 @@ export enum Variant_female_male_unisex {
 }
 export interface backendInterface {
     adminCreateProduct(token: string, req: CreateProductRequest): Promise<Product>;
+    adminDeleteAllProducts(token: string): Promise<AdminResult>;
     adminDeleteProduct(token: string, id: bigint): Promise<AdminResult>;
     adminGetProducts(token: string): Promise<Array<Product>>;
     adminLogin(req: AdminLoginRequest): Promise<AdminLoginResult>;
     adminLogout(token: string): Promise<void>;
     adminUpdateProduct(token: string, req: UpdateProductRequest): Promise<AdminResult>;
-    adminUploadImage(token: string, mimeType: string, data: Uint8Array): Promise<UploadImageResult>;
+    adminUploadImage(token: string, imageUrl: string): Promise<AdminResult>;
     createOrder(req: CreateOrderRequest): Promise<OrderConfirmation>;
-    getImage(id: bigint): Promise<ImageEntry | null>;
     getOrder(id: bigint): Promise<Order | null>;
     getProduct(id: bigint): Promise<Product | null>;
     getProducts(): Promise<Array<Product>>;

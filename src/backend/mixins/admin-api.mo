@@ -10,8 +10,6 @@ mixin (
   adminPasswordHash : { var value : Text },
   sessionTokens : List.List<Text>,
   tokenCounter : { var value : Nat },
-  images : List.List<AdminTypes.ImageEntry>,
-  nextImageId : { var value : Nat },
 ) {
 
   // ── Admin authentication ──────────────────────────────────────────────────────
@@ -70,6 +68,14 @@ mixin (
     AdminLib.deleteProduct(products, id);
   };
 
+  /// Delete ALL products from the store. Requires a valid session token.
+  public shared func adminDeleteAllProducts(token : Text) : async AdminTypes.AdminResult {
+    if (not AdminLib.isAuthenticated(sessionTokens, token)) {
+      return #err("Unauthorized.");
+    };
+    AdminLib.deleteAllProducts(products);
+  };
+
   /// List all products (admin view — same as public but behind token check).
   public query func adminGetProducts(token : Text) : async [Types.Product] {
     if (not AdminLib.isAuthenticated(sessionTokens, token)) {
@@ -78,18 +84,15 @@ mixin (
     products.toArray();
   };
 
-  // ── Image upload ──────────────────────────────────────────────────────────────
-
-  /// Upload a product image. Returns the URL to store in the product record.
-  public shared func adminUploadImage(token : Text, mimeType : Text, data : Blob) : async AdminTypes.UploadImageResult {
+  /// Accept an external image URL for use in product records.
+  /// The frontend should host the image externally and pass the URL here.
+  public shared func adminUploadImage(token : Text, imageUrl : Text) : async AdminTypes.AdminResult {
     if (not AdminLib.isAuthenticated(sessionTokens, token)) {
       return #err("Unauthorized.");
     };
-    AdminLib.uploadImage(images, nextImageId, mimeType, data);
-  };
-
-  /// Serve a stored image by id (used to resolve image URLs).
-  public query func getImage(id : Nat) : async ?AdminTypes.ImageEntry {
-    AdminLib.getImage(images, id);
+    if (imageUrl == "") {
+      return #err("Image URL cannot be empty.");
+    };
+    #ok;
   };
 };

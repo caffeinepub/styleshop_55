@@ -41,11 +41,6 @@ export interface CreateProductRequest {
 export type Gender = { 'female' : null } |
   { 'male' : null } |
   { 'unisex' : null };
-export interface ImageEntry {
-  'id' : bigint,
-  'data' : Uint8Array,
-  'mimeType' : string,
-}
 export interface Order {
   'id' : bigint,
   'status' : OrderStatus,
@@ -105,10 +100,9 @@ export interface UpdateProductRequest {
   'colors' : Array<string>,
   'price' : bigint,
 }
-export type UploadImageResult = { 'ok' : { 'url' : string } } |
-  { 'err' : string };
 export interface _SERVICE {
   'adminCreateProduct' : ActorMethod<[string, CreateProductRequest], Product>,
+  'adminDeleteAllProducts' : ActorMethod<[string], AdminResult>,
   'adminDeleteProduct' : ActorMethod<[string, bigint], AdminResult>,
   'adminGetProducts' : ActorMethod<[string], Array<Product>>,
   'adminLogin' : ActorMethod<[AdminLoginRequest], AdminLoginResult>,
@@ -117,12 +111,8 @@ export interface _SERVICE {
     [string, UpdateProductRequest],
     AdminResult
   >,
-  'adminUploadImage' : ActorMethod<
-    [string, string, Uint8Array],
-    UploadImageResult
-  >,
+  'adminUploadImage' : ActorMethod<[string, string], AdminResult>,
   'createOrder' : ActorMethod<[CreateOrderRequest], OrderConfirmation>,
-  'getImage' : ActorMethod<[bigint], [] | [ImageEntry]>,
   'getOrder' : ActorMethod<[bigint], [] | [Order]>,
   'getProduct' : ActorMethod<[bigint], [] | [Product]>,
   'getProducts' : ActorMethod<[], Array<Product>>,
